@@ -17,6 +17,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 type CaseFilterTab = 'ALL' | 'SETUP_READY' | 'PLANNING' | 'PRODUCTION' | 'DRAFT' | 'DELIVERED';
 
@@ -472,13 +473,17 @@ export default function DashboardPage() {
             )}
           </div>
         ) : loading ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            Carregando tratamentos...
+          <div style={{ textAlign: 'center', padding: '52px 0' }}>
+            <FyAlignArc variant="loader" size={110} label="Carregando tratamentos..." />
           </div>
         ) : filteredCases.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <p style={{ fontSize: '1.05rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+          <div style={{ textAlign: 'center', padding: '56px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <FyAlignArc variant="empty" size={128} />
+            <p style={{ fontSize: '1.02rem', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>
               Nenhum tratamento encontrado para o filtro selecionado.
+            </p>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>
+              Inicie um novo pedido clínico ou ajuste os filtros acima para consultar casos.
             </p>
             {statusFilter !== 'ALL' || searchTerm ? (
               <button

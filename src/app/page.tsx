@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Shield, Sparkles, Activity, Lock, ArrowRight, UserCheck } from 'lucide-react';
+import { Shield, Activity, Lock, ArrowRight, UserCheck, Compass } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState('admin@fyalign.com');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,146 +43,280 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Top Banner */}
-      <div style={{
-        background: 'var(--bg-surface)',
-        borderBottom: '1px solid var(--border-subtle)',
-        padding: '10px 18px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '8px',
-        fontSize: '0.82rem',
-        color: 'var(--text-muted)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{
-            display: 'inline-block',
-            width: '8px',
-            height: '8px',
-            borderRadius: '50%',
-            background: 'var(--cyan-primary)',
-            boxShadow: '0 0 8px var(--cyan-primary)'
-          }}></span>
-          <strong style={{ color: 'var(--text-main)' }}>FyAlign B2B Platform</strong>
-          <span>• Portal Clínico & Laboratório 3D</span>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {/* Top Bar — FyAlign 2.0 Precision Tech */}
+      <header
+        style={{
+          background: 'var(--bg-login-card)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid var(--border-subtle)',
+          padding: '12px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          fontSize: '0.8rem',
+          color: 'var(--text-muted)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <FyAlignArc variant="mark" size={32} />
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
+            <strong
+              style={{
+                color: 'var(--text-main)',
+                fontSize: '1.05rem',
+                fontWeight: 800,
+                letterSpacing: '-0.03em',
+              }}
+            >
+              FyAlign<span style={{ color: 'var(--cyan-primary)' }}>.</span>
+            </strong>
+            <span
+              style={{
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: 'var(--cyan-primary)',
+                padding: '2px 8px',
+                borderRadius: '999px',
+                background: 'var(--badge-setup-bg)',
+                border: '1px solid var(--badge-setup-border)',
+              }}
+            >
+              Precision Technology Platform
+            </span>
+          </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span>JWT + RBAC</span>
-          <span>LGPD Compliant</span>
-          <ThemeToggle />
-        </div>
-      </div>
 
-      {/* Main Container */}
-      <div style={{
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 14px'
-      }}>
-        <div className="login-split-grid" style={{ width: '100%', maxWidth: '1060px', display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '48px', alignItems: 'center' }}>
-          
-          {/* Lado Esquerdo: Apresentação da Marca */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-dim)' }}>
+            Clinical • Digital • LGPD
+          </span>
+          <ThemeToggle variant="compact" />
+        </div>
+      </header>
+
+      {/* Main Split Container */}
+      <main
+        style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '32px 20px',
+        }}
+      >
+        <div
+          className="login-split-grid"
+          style={{
+            width: '100%',
+            maxWidth: '1080px',
+            display: 'grid',
+            gridTemplateColumns: '1.12fr 0.88fr',
+            gap: '48px',
+            alignItems: 'center',
+          }}
+        >
+          {/* Lado Esquerdo: Identidade FyAlign 2.0 + FyAlign Arc */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-              <div style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, var(--cyan-primary), var(--blue-vibrant))',
-                display: 'flex',
+            <div
+              style={{
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 4px 18px var(--cyan-glow)'
-              }}>
-                <Sparkles size={26} color="var(--btn-primary-text)" />
+                gap: '8px',
+                padding: '5px 12px',
+                borderRadius: '999px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-card)',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                marginBottom: '20px',
+                boxShadow: 'var(--shadow-sm)',
+              }}
+            >
+              <Compass size={14} color="var(--cyan-primary)" />
+              <span>Technology in motion. Precision in every detail.</span>
+            </div>
+
+            <h1
+              style={{
+                fontSize: 'clamp(2rem, 3.6vw, 2.75rem)',
+                fontWeight: 800,
+                lineHeight: 1.12,
+                letterSpacing: '-0.03em',
+                color: 'var(--text-main)',
+                marginBottom: '16px',
+              }}
+            >
+              Engenharia Ortodôntica e Planejamento{' '}
+              <span style={{ color: 'var(--cyan-primary)' }}>3D</span> de Alta Precisão.
+            </h1>
+
+            <p
+              style={{
+                fontSize: '1rem',
+                color: 'var(--text-muted)',
+                lineHeight: 1.62,
+                marginBottom: '26px',
+                maxWidth: '540px',
+              }}
+            >
+              Plataforma B2B para ortodontistas e laboratório central. Envie exames clínicos,
+              analise setups virtuais estágio a estágio e acompanhe a produção com rastreabilidade completa.
+            </p>
+
+            {/* Diagrama técnico proprietário FyAlign Arc */}
+            <div
+              className="glass-panel"
+              style={{
+                padding: '18px 20px 14px',
+                marginBottom: '20px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginBottom: '8px',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'var(--cyan-primary)',
+                  }}
+                >
+                  FyAlign Arc • Referência Biomecânica
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontFamily: 'monospace',
+                    color: 'var(--text-dim)',
+                  }}
+                >
+                  PRECISION • FLOW • CLINICAL • INTELLIGENCE
+                </span>
               </div>
-              <div>
-                <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>
-                  Fy<span style={{ color: 'var(--cyan-primary)' }}>Align</span>
-                </h2>
-                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                  Doctor B2B Portal
-                </p>
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <FyAlignArc variant="hero" size={380} />
               </div>
             </div>
 
-            <h1 style={{ fontSize: '2.5rem', fontWeight: 700, lineHeight: 1.15, marginBottom: '20px' }}>
-              Engenharia Ortodôntica e Planejamento 3D de Alta Precisão.
-            </h1>
-            <p style={{ fontSize: '1.05rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '32px' }}>
-              Ambiente exclusivo para Cirurgiões-Dentistas credenciados. Envie exames clínicos, visualize e aprove Setups Virtuais interativos e acompanhe a esteira de fabricação em tempo real.
-            </p>
-
-            {/* Destaques Rápidos */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            {/* Pilares Clínicos */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <div className="glass-panel" style={{ padding: '16px' }}>
-                <Activity size={22} color="var(--cyan-primary)" style={{ marginBottom: '8px' }} />
-                <h4 style={{ fontSize: '0.95rem', marginBottom: '4px' }}>Upload 3D Sem Gargalos</h4>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Presigned URLs direto para S3 com suporte a .STL e .PLY.</p>
+                <Activity size={20} color="var(--cyan-primary)" style={{ marginBottom: '8px' }} />
+                <h4 style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '4px' }}>
+                  Fluxo 3D Calibrado
+                </h4>
+                <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                  Upload segmentado para malhas .STL, .PLY e .OBJ sem gargalos de tamanho.
+                </p>
               </div>
 
               <div className="glass-panel" style={{ padding: '16px' }}>
-                <Shield size={22} color="var(--emerald-success)" style={{ marginBottom: '8px' }} />
-                <h4 style={{ fontSize: '0.95rem', marginBottom: '4px' }}>Conformidade LGPD</h4>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Anonimização por UUIDs e trilha imutável de auditoria.</p>
+                <Shield size={20} color="var(--emerald-success)" style={{ marginBottom: '8px' }} />
+                <h4 style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '4px' }}>
+                  Governança & LGPD
+                </h4>
+                <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                  RBAC granular por vínculo, anonimização e trilha de auditoria imutável.
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Lado Direito: Formulário de Autenticação */}
-          <div className="glass-panel glow-cyan" style={{ padding: '40px' }}>
+          {/* Lado Direito: Formulário Limpo e Opaco (zero interferência visual) */}
+          <div className="login-card-surface" style={{ padding: '36px' }}>
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '1.4rem', marginBottom: '6px' }}>Acesso à Plataforma</h3>
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                <h2 style={{ fontSize: '1.38rem', fontWeight: 800, margin: 0 }}>
+                  Acesso à Plataforma
+                </h2>
+                <FyAlignArc variant="mark" size={34} />
+              </div>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                 Entre com o e-mail profissional e senha cadastrados na sua organização.
               </p>
             </div>
 
             {errorMessage && (
-              <div style={{
-                background: 'var(--badge-danger-bg)',
-                border: '1px solid var(--badge-danger-border)',
-                padding: '12px 16px',
-                borderRadius: 'var(--radius-sm)',
-                color: 'var(--badge-danger-text)',
-                fontSize: '0.85rem',
-                fontWeight: 500,
-                marginBottom: '20px'
-              }}>
+              <div
+                role="alert"
+                style={{
+                  background: 'var(--badge-danger-bg)',
+                  border: '1px solid var(--badge-danger-border)',
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  color: 'var(--badge-danger-text)',
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                  marginBottom: '18px',
+                }}
+              >
                 {errorMessage}
               </div>
             )}
 
-            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label
+                  htmlFor="login-email"
+                  style={{
+                    display: 'block',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    color: 'var(--text-secondary)',
+                    marginBottom: '6px',
+                  }}
+                >
                   E-mail Profissional
                 </label>
                 <input
+                  id="login-email"
                   type="email"
                   className="form-input"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="doutor@clinica.com.br"
+                  placeholder="nome@clinica.com.br"
+                  autoComplete="email"
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 500, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                <label
+                  htmlFor="login-password"
+                  style={{
+                    display: 'block',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    color: 'var(--text-secondary)',
+                    marginBottom: '6px',
+                  }}
+                >
                   Senha de Acesso
                 </label>
                 <input
+                  id="login-password"
                   type="password"
                   className="form-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -191,21 +324,33 @@ export default function LoginPage() {
               <button
                 type="submit"
                 className="btn-primary"
-                style={{ width: '100%', padding: '14px', marginTop: '6px' }}
+                style={{ width: '100%', padding: '13px', marginTop: '6px' }}
                 disabled={loading}
               >
-                {loading ? 'Validando Credenciais...' : (
+                {loading ? (
+                  'Validando credenciais...'
+                ) : (
                   <>
                     <span>Entrar no Portal</span>
-                    <ArrowRight size={18} />
+                    <ArrowRight size={17} />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Acesso Rápido Administrador */}
+            {/* Acesso Inicial Administrador */}
             <div style={{ marginTop: '24px', paddingTop: '18px', borderTop: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  marginBottom: '10px',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-muted)',
+                  fontWeight: 500,
+                }}
+              >
                 <UserCheck size={14} color="var(--cyan-primary)" />
                 <span>Acesso Inicial (Administrador Matriz):</span>
               </div>
@@ -213,33 +358,44 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="btn-secondary"
-                style={{ fontSize: '0.8rem', padding: '10px 12px', justifyContent: 'flex-start', width: '100%' }}
+                style={{
+                  fontSize: '0.8rem',
+                  padding: '10px 12px',
+                  justifyContent: 'flex-start',
+                  width: '100%',
+                }}
                 onClick={() => handleQuickLogin('admin@fyalign.com')}
               >
                 <Lock size={14} color="var(--cyan-primary)" />
-                <span>Preencher credenciais do Administrador Geral (admin@fyalign.com)</span>
+                <span>Preencher Administrador Geral (admin@fyalign.com)</span>
               </button>
             </div>
           </div>
-
         </div>
-      </div>
+      </main>
 
       {/* Footer */}
-      <footer style={{
-        padding: '18px 20px',
-        borderTop: '1px solid var(--border-subtle)',
-        display: 'flex',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px',
-        fontSize: '0.82rem',
-        color: 'var(--text-dim)'
-      }}>
-        <div>© 2026 FyAlign Clear Aligners. Todos os direitos reservados. Portal Odontológico B2B.</div>
+      <footer
+        style={{
+          padding: '16px 24px',
+          borderTop: '1px solid var(--border-subtle)',
+          background: 'var(--bg-login-card)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          fontSize: '0.8rem',
+          color: 'var(--text-dim)',
+        }}
+      >
+        <div>© 2026 FyAlign. Precision Technology Platform — Portal Odontológico B2B.</div>
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-          <a href="/terms" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Termo de Consentimento TCLE</a>
-          <a href="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Privacidade & LGPD</a>
+          <a href="/terms" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
+            Termo de Consentimento TCLE
+          </a>
+          <a href="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
+            Privacidade & LGPD
+          </a>
           <span>Suporte Técnico: 0800 900 FYALIGN</span>
         </div>
       </footer>

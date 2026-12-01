@@ -26,6 +26,8 @@ import {
   X,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
+import { useTheme } from '@/lib/theme/ThemeContext';
 import { OrganizationSwitcher } from '@/components/auth/OrganizationSwitcher';
 import { Permission, userHasPermission } from '@/lib/auth/rbac';
 import {
@@ -54,6 +56,7 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { bindUserScope } = useTheme();
   const [user, setUser] = useState<FrontendAuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -72,12 +75,15 @@ export default function DashboardLayout({
       }
       const data = await res.json();
       setUser(data.user);
+      if (data.user?.id) {
+        bindUserScope(data.user.id);
+      }
     } catch {
       window.location.href = '/';
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [bindUserScope]);
 
   useEffect(() => {
     loadUser();
@@ -137,24 +143,24 @@ export default function DashboardLayout({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'var(--bg-main)',
         }}
       >
-        <div style={{ textAlign: 'center' }}>
-          <div
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '50%',
-              border: '3px solid var(--border-subtle)',
-              borderTopColor: 'var(--cyan-primary)',
-              animation: 'spin 1s linear infinite',
-              margin: '0 auto 16px',
-            }}
-          ></div>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Carregando Portal FyAlign e validando permissões...
-          </p>
+        <div
+          className="glass-panel"
+          style={{
+            padding: '32px 40px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <FyAlignArc
+            variant="loader"
+            size={120}
+            label="Carregando Portal FyAlign e validando permissões..."
+          />
         </div>
       </div>
     );
@@ -255,42 +261,30 @@ export default function DashboardLayout({
             flexShrink: 0,
           }}
         >
-          <div
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, var(--cyan-primary), var(--blue-vibrant))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 10px var(--cyan-glow)',
-            }}
-          >
-            <Sparkles size={20} color="#05101f" />
-          </div>
+          <FyAlignArc variant="mark" size={38} />
           <div>
             <h2
               style={{
-                fontSize: '1.25rem',
+                fontSize: '1.22rem',
                 fontWeight: 800,
                 color: 'var(--text-main)',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.03em',
                 margin: 0,
               }}
             >
-              Fy<span style={{ color: 'var(--cyan-primary)' }}>Align</span>
+              FyAlign<span style={{ color: 'var(--cyan-primary)' }}>.</span>
             </h2>
             <p
               style={{
-                fontSize: '0.72rem',
+                fontSize: '0.68rem',
                 color: 'var(--text-muted)',
                 textTransform: 'uppercase',
-                letterSpacing: '0.08em',
+                letterSpacing: '0.09em',
+                fontWeight: 600,
                 margin: 0,
               }}
             >
-              {user?.organization?.type === 'FYALIGN' ? 'Laboratório Central' : 'Doctor Portal B2B'}
+              {user?.organization?.type === 'FYALIGN' ? 'Laboratório Central' : 'Precision Portal B2B'}
             </p>
           </div>
 

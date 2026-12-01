@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Box, ArrowUpRight, Search, CheckCircle2, Clock, AlertCircle, FileText } from 'lucide-react';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 export default function SetupsListPage() {
   const router = useRouter();
@@ -100,14 +101,17 @@ export default function SetupsListPage() {
 
       <div className="glass-panel" style={{ padding: '24px' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            Carregando setups virtuais...
+          <div style={{ textAlign: 'center', padding: '48px 0' }}>
+            <FyAlignArc variant="loader" size={112} label="Carregando setups virtuais 3D..." />
           </div>
         ) : filteredCases.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 0' }}>
-            <Box size={40} color="var(--text-dim)" style={{ margin: '0 auto 12px' }} />
-            <p style={{ color: 'var(--text-muted)' }}>
+          <div style={{ textAlign: 'center', padding: '52px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <FyAlignArc variant="empty" size={128} />
+            <p style={{ color: 'var(--text-main)', fontWeight: 600, margin: 0 }}>
               {searchTerm ? 'Nenhum setup encontrado para a busca.' : 'Nenhum setup virtual publicado no momento.'}
+            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: 0 }}>
+              Os planejamentos 3D multi-estágio aparecerão aqui assim que forem publicados pelo laboratório.
             </p>
           </div>
         ) : (

@@ -23,6 +23,8 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { AppearanceThemeCard } from '@/components/settings/AppearanceThemeCard';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 const ROLE_LABELS: Record<string, string> = {
   CLINIC_ADMIN: 'Administrador da Clínica',
@@ -241,14 +243,11 @@ export default function AccountSettingsPage() {
   if (loading) {
     return (
       <div style={{ padding: '48px', textAlign: 'center' }}>
-        <Loader2
-          size={36}
-          className="animate-spin"
-          style={{ margin: '0 auto 14px', color: 'var(--cyan-primary)' }}
+        <FyAlignArc
+          variant="loader"
+          size={112}
+          label="Carregando informações da conta e segurança..."
         />
-        <p style={{ color: 'var(--text-muted)', margin: 0 }}>
-          Carregando informações da conta e segurança...
-        </p>
       </div>
     );
   }
@@ -371,9 +370,9 @@ export default function AccountSettingsPage() {
             gap: '8px',
             padding: '10px 18px',
             borderRadius: 'var(--radius-sm)',
-            background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            color: '#f87171',
+            background: 'var(--badge-danger-bg)',
+            border: '1px solid var(--badge-danger-border)',
+            color: 'var(--badge-danger-text)',
             fontWeight: 700,
             fontSize: '0.88rem',
             cursor: loggingOut ? 'not-allowed' : 'pointer',
@@ -383,6 +382,9 @@ export default function AccountSettingsPage() {
           Encerrar Sessão
         </button>
       </div>
+
+      {/* Seletor de Tema FyAlign 2.0 (Light / Dark / Sistema) com Prévia Ao Vivo */}
+      <AppearanceThemeCard />
 
       {/* Grid Principal: Dados da Conta + Organização & Vínculos */}
       <div

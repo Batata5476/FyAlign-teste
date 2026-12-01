@@ -8,34 +8,41 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* 1. Camadas e Elevação (Dark Mode — Alto Contraste WCAG AA/AAA) */
-  --bg-main: #060c17;
-  --bg-surface: #0b1526;
-  --bg-card: #102038;
-  --bg-card-hover: #162b4a;
-  --bg-glass: rgba(16, 32, 56, 0.92);
-  --bg-glass-card: rgba(18, 36, 62, 0.9);
+  /* 1. Camadas e Elevação — FyAlign 2.0 Dark Theme (Depth • Focus • Technology) */
+  --bg-main: #06101f;
+  --bg-surface: #0a172b;
+  --bg-card: #0e1e36;
+  --bg-card-hover: #142847;
+  --bg-glass: #0e1e36;
+  --bg-glass-card: #0e1e36;
+  --bg-login-card: rgba(14, 30, 54, 0.94);
 
   /* Kanban Dropzone & Cards */
-  --bg-kanban-col: #0c192c;
-  --bg-kanban-header: #10223b;
-  --bg-kanban-card: #142845;
-  --bg-kanban-card-hover: #1a3357;
+  --bg-kanban-col: #0a172b;
+  --bg-kanban-header: #0f213b;
+  --bg-kanban-card: #132744;
+  --bg-kanban-card-hover: #193256;
 
-  /* Bordas Nítidas & Elevação */
-  --border-subtle: rgba(148, 163, 184, 0.18);
-  --border-card: rgba(148, 163, 184, 0.22);
-  --border-hover: rgba(34, 211, 238, 0.55);
-  --border-cyan: #22d3ee;
+  /* Bordas Nítidas & Elevação (Azul acinzentado) */
+  --border-subtle: rgba(148, 179, 214, 0.16);
+  --border-card: rgba(148, 179, 214, 0.22);
+  --border-hover: rgba(20, 212, 216, 0.55);
+  --border-cyan: #14d4d8;
 
-  /* Cores de Marca */
-  --cyan-primary: #22d3ee;
-  --cyan-glow: rgba(34, 211, 238, 0.26);
-  --cyan-focus-glow: rgba(34, 211, 238, 0.28);
-  --cyan-dark: #0891b2;
+  /* Cores de Marca (Teal luminoso & Azul oceano) */
+  --cyan-primary: #14d4d8;
+  --cyan-glow: rgba(20, 212, 216, 0.24);
+  --cyan-focus-glow: rgba(20, 212, 216, 0.28);
+  --cyan-dark: #0e9ea3;
   --blue-vibrant: #38bdf8;
-  --blue-deep: #0a192f;
-  --btn-primary-text: #04101f;
+  --blue-deep: #06101f;
+  --btn-primary-text: #04111f;
+
+  /* FyAlign Arc Tokens (Dark) */
+  --arc-start: #14d4d8;
+  --arc-end: #38bdf8;
+  --arc-node: #67e8f9;
+  --arc-guide: rgba(148, 179, 214, 0.24);
 
   /* Cores Semânticas Universais (Dark) */
   --emerald-success: #34d399;
@@ -47,48 +54,48 @@
   --warning-text: #fbbf24;
   --danger-text: #fca5a5;
   --info-text: #7dd3fc;
-  --info-bg: rgba(56, 189, 248, 0.15);
-  --info-border: rgba(56, 189, 248, 0.35);
+  --info-bg: rgba(56, 189, 248, 0.14);
+  --info-border: rgba(56, 189, 248, 0.34);
 
-  /* Tipografia & Textos (Calibrados para leitura sem esforço) */
-  --text-main: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #b8c7dc;
-  --text-dim: #94a3b8;
+  /* Tipografia & Textos (Branco azulado + Cinza claro) */
+  --text-main: #f0f6fc;
+  --text-secondary: #d5e2f0;
+  --text-muted: #9fb3cc;
+  --text-dim: #7f95b2;
   --text-cyan: #67e8f9;
 
-  /* Sombras Suaves (Profundidade) */
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.25);
-  --shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.58), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-glow: 0 0 24px rgba(34, 211, 238, 0.18);
+  /* Sombras Suaves e Difusas */
+  --shadow-sm: 0 2px 8px rgba(2, 8, 20, 0.28);
+  --shadow-card: 0 8px 28px rgba(2, 8, 20, 0.42), 0 1px 3px rgba(2, 8, 20, 0.28);
+  --shadow-elevated: 0 16px 40px rgba(2, 8, 20, 0.56), 0 2px 8px rgba(2, 8, 20, 0.32);
+  --shadow-glow: 0 0 28px rgba(20, 212, 216, 0.16);
 
   /* Formulários & Inputs */
-  --input-bg: #081324;
-  --input-border: rgba(148, 163, 184, 0.28);
-  --input-text: #f8fafc;
-  --input-placeholder: #8ca0ba;
-  --focus-ring: rgba(34, 211, 238, 0.28);
+  --input-bg: #081426;
+  --input-border: rgba(148, 179, 214, 0.26);
+  --input-text: #f0f6fc;
+  --input-placeholder: #7c93b0;
+  --focus-ring: rgba(20, 212, 216, 0.28);
 
   /* Tabelas */
-  --table-th-bg: rgba(10, 22, 40, 0.95);
-  --table-th-text: #cbd5e1;
-  --table-tr-hover: rgba(255, 255, 255, 0.045);
-  --table-border: rgba(148, 163, 184, 0.14);
+  --table-th-bg: #0a182e;
+  --table-th-text: #c2d2e6;
+  --table-tr-hover: rgba(148, 179, 214, 0.06);
+  --table-border: rgba(148, 179, 214, 0.14);
 
   /* Botões Neutros & Secundários */
-  --btn-ghost-bg: rgba(255, 255, 255, 0.06);
-  --btn-ghost-hover: rgba(255, 255, 255, 0.12);
-  --btn-secondary-border: rgba(148, 163, 184, 0.28);
+  --btn-ghost-bg: rgba(148, 179, 214, 0.08);
+  --btn-ghost-hover: rgba(148, 179, 214, 0.15);
+  --btn-secondary-border: rgba(148, 179, 214, 0.26);
 
   /* Badges Semânticos (Dark) */
   --badge-draft-bg: rgba(148, 163, 184, 0.18);
   --badge-draft-text: #e2e8f0;
   --badge-draft-border: rgba(148, 163, 184, 0.35);
 
-  --badge-setup-bg: rgba(34, 211, 238, 0.16);
+  --badge-setup-bg: rgba(20, 212, 216, 0.15);
   --badge-setup-text: #67e8f9;
-  --badge-setup-border: rgba(34, 211, 238, 0.45);
+  --badge-setup-border: rgba(20, 212, 216, 0.42);
 
   --badge-approved-bg: rgba(16, 185, 129, 0.18);
   --badge-approved-text: #6ee7b7;
@@ -103,49 +110,56 @@
   --badge-danger-border: rgba(248, 113, 113, 0.42);
 
   /* Componentes Específicos */
-  --tooth-normal-bg: rgba(15, 33, 61, 0.9);
-  --tooth-normal-border: rgba(148, 163, 184, 0.26);
-  --upload-empty-bg: rgba(10, 23, 42, 0.85);
-  --upload-drag-bg: rgba(34, 211, 238, 0.14);
-  --chat-clinic-bg: #1b365d;
-  --chat-lab-bg: #142c4c;
+  --tooth-normal-bg: #112440;
+  --tooth-normal-border: rgba(148, 179, 214, 0.28);
+  --upload-empty-bg: #0a182e;
+  --upload-drag-bg: rgba(20, 212, 216, 0.12);
+  --chat-clinic-bg: #18345a;
+  --chat-lab-bg: #112847;
 }
 
 /* ==========================================================================
-   TEMA CLARO (LIGHT MODE) - ALTO CONTRASTE WCAG AA/AAA E CONFORTO VISUAL
+   TEMA CLARO — FyAlign 2.0 Light Theme (Clinical • Clean • Precise)
    ========================================================================== */
 
 [data-theme="light"] {
   color-scheme: light;
 
-  /* 1. Camadas e Elevação (Light Mode) */
-  --bg-main: #f1f5f9;
+  /* 1. Camadas e Elevação (Azul-gelo quase branco + Superfícies branco sólido) */
+  --bg-main: #f2f6fb;
   --bg-surface: #ffffff;
   --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --bg-glass: rgba(255, 255, 255, 0.97);
+  --bg-card-hover: #f7fafd;
+  --bg-glass: #ffffff;
   --bg-glass-card: #ffffff;
+  --bg-login-card: rgba(255, 255, 255, 0.96);
 
   /* Kanban Dropzone & Cards */
-  --bg-kanban-col: #e8eef5;
-  --bg-kanban-header: #dce5f0;
+  --bg-kanban-col: #e9f0f7;
+  --bg-kanban-header: #dde7f2;
   --bg-kanban-card: #ffffff;
-  --bg-kanban-card-hover: #f8fafc;
+  --bg-kanban-card-hover: #f7fafd;
 
-  /* Bordas Nítidas & Elevação */
-  --border-subtle: #dbe3ee;
-  --border-card: #cbd5e1;
-  --border-hover: #007c82;
-  --border-cyan: #0369a1;
+  /* Bordas Nítidas (Cinza-azulado discreto) */
+  --border-subtle: #dce5f0;
+  --border-card: #cad7e6;
+  --border-hover: #007d82;
+  --border-cyan: #0284c7;
 
-  /* Cores de Marca (Alto contraste WCAG AA >= 5:1 sobre fundo branco) */
-  --cyan-primary: #007c82;
-  --cyan-glow: rgba(0, 124, 130, 0.18);
-  --cyan-focus-glow: rgba(0, 124, 130, 0.2);
+  /* Cores de Marca (Teal clínico + Azul oceano — contraste WCAG AA >= 5:1) */
+  --cyan-primary: #007d82;
+  --cyan-glow: rgba(0, 125, 130, 0.16);
+  --cyan-focus-glow: rgba(0, 125, 130, 0.2);
   --cyan-dark: #005f64;
-  --blue-vibrant: #0369a1;
-  --blue-deep: #0f172a;
+  --blue-vibrant: #0284c7;
+  --blue-deep: #0b1b34;
   --btn-primary-text: #ffffff;
+
+  /* FyAlign Arc Tokens (Light) */
+  --arc-start: #007d82;
+  --arc-end: #0284c7;
+  --arc-node: #00989e;
+  --arc-guide: rgba(11, 27, 52, 0.14);
 
   /* Cores Semânticas Universais (Light — Tintas Profundas de Alta Leitura) */
   --emerald-success: #047857;
@@ -160,45 +174,45 @@
   --info-bg: #e0f2fe;
   --info-border: #7dd3fc;
 
-  /* Tipografia & Textos (Contrastes fortes sobre branco e slate claro) */
-  --text-main: #0f172a;
-  --text-secondary: #1e293b;
-  --text-muted: #475569;
-  --text-dim: #52627a;
+  /* Tipografia & Textos (Navy profundo + Cinza-azulado) */
+  --text-main: #0b1b34;
+  --text-secondary: #243652;
+  --text-muted: #4b607e;
+  --text-dim: #5d7290;
   --text-cyan: #00666c;
 
-  /* Sombras Suaves (Profundidade & Flutuação) */
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
-  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-elevated: 0 14px 34px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
-  --shadow-glow: 0 0 20px rgba(0, 124, 130, 0.15);
+  /* Sombras Suaves e Difusas */
+  --shadow-sm: 0 1px 3px rgba(11, 27, 52, 0.06);
+  --shadow-card: 0 4px 20px rgba(11, 27, 52, 0.06), 0 1px 3px rgba(11, 27, 52, 0.04);
+  --shadow-elevated: 0 14px 36px rgba(11, 27, 52, 0.12), 0 2px 6px rgba(11, 27, 52, 0.05);
+  --shadow-glow: 0 8px 28px rgba(0, 125, 130, 0.12);
 
   /* Formulários & Inputs */
   --input-bg: #ffffff;
-  --input-border: #94a3b8;
-  --input-text: #0f172a;
-  --input-placeholder: #64748b;
-  --focus-ring: rgba(0, 124, 130, 0.22);
+  --input-border: #b6c6d9;
+  --input-text: #0b1b34;
+  --input-placeholder: #6b7f9c;
+  --focus-ring: rgba(0, 125, 130, 0.22);
 
   /* Tabelas */
-  --table-th-bg: #eef2f7;
-  --table-th-text: #334155;
-  --table-tr-hover: #f8fafc;
-  --table-border: #dbe3ee;
+  --table-th-bg: #edf3f9;
+  --table-th-text: #334a68;
+  --table-tr-hover: #f5f9fd;
+  --table-border: #dce5f0;
 
   /* Botões Neutros & Secundários */
-  --btn-ghost-bg: #f1f5f9;
-  --btn-ghost-hover: #e2e8f0;
-  --btn-secondary-border: #94a3b8;
+  --btn-ghost-bg: #eef4fa;
+  --btn-ghost-hover: #e1ebf5;
+  --btn-secondary-border: #b6c6d9;
 
   /* Badges Semânticos (Light — Alto Contraste) */
-  --badge-draft-bg: #e2e8f0;
-  --badge-draft-text: #334155;
-  --badge-draft-border: #cbd5e1;
+  --badge-draft-bg: #e4ecf5;
+  --badge-draft-text: #334a68;
+  --badge-draft-border: #cad7e6;
 
-  --badge-setup-bg: #e0f2fe;
-  --badge-setup-text: #0369a1;
-  --badge-setup-border: #7dd3fc;
+  --badge-setup-bg: #e0f4f5;
+  --badge-setup-text: #00666c;
+  --badge-setup-border: #7fd4d8;
 
   --badge-approved-bg: #d1fae5;
   --badge-approved-text: #065f46;
@@ -213,24 +227,24 @@
   --badge-danger-border: #fca5a5;
 
   /* Componentes Específicos */
-  --tooth-normal-bg: #f8fafc;
-  --tooth-normal-border: #94a3b8;
-  --upload-empty-bg: #f8fafc;
-  --upload-drag-bg: #e0f2fe;
+  --tooth-normal-bg: #f6f9fd;
+  --tooth-normal-border: #b6c6d9;
+  --upload-empty-bg: #f6f9fd;
+  --upload-drag-bg: #e0f4f5;
   --chat-clinic-bg: #e0f2fe;
-  --chat-lab-bg: #eef2f7;
+  --chat-lab-bg: #edf3f9;
 }
 
 /* ==========================================================================
-   CONFIGURAÇÕES GERAIS DE TIPOGRAFIA E RESET
+   CONFIGURAÇÕES GERAIS DE TIPOGRAFIA E RESET (FyAlign 2.0)
    ========================================================================== */
 
 :root {
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --radius-sm: 8px;
+  --radius-sm: 10px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 14px;
   --radius-full: 9999px;
 }
 
@@ -242,15 +256,15 @@
 
 body {
   background-color: var(--bg-main);
-  background-image: 
-    radial-gradient(at 0% 0%, var(--cyan-glow) 0px, transparent 45%),
-    radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 45%);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 10% 0%, var(--cyan-glow) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 45% at 95% 100%, rgba(2, 132, 199, 0.06) 0%, transparent 60%);
   background-attachment: fixed;
   color: var(--text-main);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.28s ease, color 0.24s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -265,13 +279,21 @@ h1, h2, h3, h4, h5, h6 {
 
 .glass-panel,
 .card-glass {
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.24s ease, box-shadow 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.login-card-surface {
+  background: var(--bg-login-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+  transition: background-color 0.24s ease, box-shadow 0.22s ease, border-color 0.2s ease;
 }
 
 .glass-panel:hover,
@@ -304,12 +326,12 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--btn-primary-text);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 0.92rem;
-  padding: 11px 22px;
+  font-size: 0.9rem;
+  padding: 11px 20px;
   border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease, filter 0.18s ease;
   box-shadow: 0 4px 14px var(--cyan-glow);
   text-decoration: none;
 }
@@ -317,11 +339,11 @@ h1, h2, h3, h4, h5, h6 {
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 20px var(--cyan-glow);
-  filter: brightness(1.08);
+  filter: brightness(1.06);
 }
 
 .btn-primary:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.985);
 }
 
 .btn-primary:disabled {
@@ -342,12 +364,12 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-main);
   font-family: var(--font-heading);
   font-weight: 500;
-  font-size: 0.9rem;
-  padding: 10px 18px;
+  font-size: 0.88rem;
+  padding: 10px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--btn-secondary-border);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
   text-decoration: none;
 }
 
@@ -356,12 +378,11 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--btn-ghost-hover);
   border-color: var(--border-hover);
   color: var(--cyan-primary);
-  transform: translateY(-1px);
 }
 
 .btn-secondary:active,
 .btn-outline:active {
-  transform: translateY(0);
+  transform: scale(0.985);
 }
 
 /* ==========================================================================
@@ -500,6 +521,60 @@ select.form-input option {
 .app-container {
   display: flex;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.fyalign-content-layer {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+@keyframes fyalignArcFlow {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+@keyframes fyalignNodePulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.fyalign-arc-animated-path {
+  stroke-dasharray: 48 132;
+  animation: fyalignArcFlow 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.fyalign-arc-node-pulse {
+  animation: fyalignNodePulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fyalign-arc-animated-path,
+  .fyalign-arc-node-pulse {
+    animation: none !important;
+  }
 }
 
 .app-sidebar {

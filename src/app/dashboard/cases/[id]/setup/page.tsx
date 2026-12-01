@@ -6,6 +6,7 @@ import { DentalViewer3D } from '@/components/viewer3d/DentalViewer3D';
 import { CaseChatModal } from '@/components/chat/CaseChatModal';
 import { SetupApprovalModal } from '@/components/approval/SetupApprovalModal';
 import { StageUploadModal } from '@/components/setup/StageUploadModal';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 import { useAuth } from '@/lib/auth/AuthContext';
 import {
   ArrowLeft,
@@ -61,19 +62,37 @@ export default function CaseSetupViewerPage() {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--text-muted)' }}>
-        Carregando visualizador tridimensional e Setup Virtual...
+      <div style={{ textAlign: 'center', padding: '72px 0' }}>
+        <FyAlignArc
+          variant="loader"
+          size={128}
+          label="Carregando visualizador tridimensional e Setup Virtual..."
+        />
       </div>
     );
   }
 
   if (!setupData || !setupData.setups || setupData.setups.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '64px 0' }}>
-        <p style={{ color: 'var(--amber-warning)', marginBottom: '16px', fontSize: '1.05rem' }}>
+      <div
+        className="glass-panel"
+        style={{
+          textAlign: 'center',
+          padding: '56px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '14px',
+        }}
+      >
+        <FyAlignArc variant="empty" size={136} />
+        <p style={{ color: 'var(--text-main)', fontWeight: 700, margin: 0, fontSize: '1.05rem' }}>
           Nenhum Setup Virtual publicado para este caso no momento.
         </p>
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+        <p style={{ color: 'var(--text-muted)', margin: '0 0 6px', fontSize: '0.86rem' }}>
+          Publique o primeiro conjunto de malhas 3D (.STL/.PLY) para habilitar a análise biomecânica.
+        </p>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <button onClick={() => router.push(`/dashboard/cases/${caseId}`)} className="btn-secondary">
             Voltar para Ficha 360°
           </button>
@@ -146,15 +165,17 @@ export default function CaseSetupViewerPage() {
             <ArrowLeft size={16} />
             <span>Voltar para Ficha 360°</span>
           </button>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--cyan-primary)', fontSize: '1.1rem' }}>
-                {setupData.caseCode}
-              </span>
-              <span style={{ color: 'var(--text-dim)' }}>•</span>
-              <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-                Visualizador 3D do Setup Virtual (v{activeSetup.versionNumber})
-              </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <FyAlignArc variant="mark" size={34} />
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--cyan-primary)', fontSize: '1.1rem' }}>
+                  {setupData.caseCode}
+                </span>
+                <span style={{ color: 'var(--text-dim)' }}>•</span>
+                <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>
+                  Visualizador 3D do Setup Virtual (v{activeSetup.versionNumber})
+                </h1>
 
               {isApproved && (
                 <span className="badge-status-approved" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--badge-approved-bg)', color: 'var(--badge-approved-text)', border: '1px solid var(--badge-approved-border)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
@@ -170,6 +191,7 @@ export default function CaseSetupViewerPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '2px' }}>
               Paciente: <strong style={{ color: 'var(--text-main)' }}>{setupData.patient?.fullName}</strong> • Responsável: Dr(a). {setupData.doctor?.fullName} (CRO: {setupData.doctor?.professionalIdCro || 'Ativo'})
             </p>
+            </div>
           </div>
         </div>
 

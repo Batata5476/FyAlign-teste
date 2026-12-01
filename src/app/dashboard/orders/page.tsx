@@ -14,6 +14,7 @@ import {
   Building2,
   Layers,
 } from 'lucide-react';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 interface OrderItem {
   id: string;
@@ -133,12 +134,18 @@ export default function OrdersB2BPage() {
         </h3>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--text-dim)' }}>
-            Carregando ordens financeiras...
+          <div style={{ textAlign: 'center', padding: '40px 0' }}>
+            <FyAlignArc variant="loader" size={108} label="Carregando ordens financeiras..." />
           </div>
         ) : orders.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
-            Nenhuma Ordem de Produção gerada ainda. As OPs são criadas automaticamente assim que o Cirurgião-Dentista aprova o Setup Virtual 3D.
+          <div style={{ textAlign: 'center', padding: '44px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+            <FyAlignArc variant="empty" size={122} />
+            <p style={{ color: 'var(--text-main)', fontWeight: 600, margin: 0 }}>
+              Nenhuma Ordem de Produção gerada ainda.
+            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', maxWidth: '520px', margin: 0 }}>
+              As OPs são criadas automaticamente assim que o Cirurgião-Dentista aprova o Setup Virtual 3D.
+            </p>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>

@@ -1,5 +1,6 @@
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
+import { AppVisualShell } from '@/components/visual/AppVisualShell';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -8,8 +9,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'FyAlign Portal | Plataforma B2B de Alinhadores Invisíveis',
-  description: 'Comunicação clínica, envio de escaneamentos 3D e aprovação de setups virtuais para ortodontistas credenciados.',
+  title: 'FyAlign. | Precision Technology Platform',
+  description:
+    'Plataforma clínica B2B de alinhadores ortodônticos com planejamento 3D, Precision Flow e governança digital.',
 };
 
 export default function RootLayout({
@@ -27,16 +29,23 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('fyalign_theme');
-                  var theme = saved || 'dark';
-                  document.documentElement.setAttribute('data-theme', theme);
+                  var pref = localStorage.getItem('fyalign_theme_pref') || localStorage.getItem('fyalign_theme') || 'system';
+                  var resolved = pref;
+                  if (pref === 'system') {
+                    resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  }
+                  if (resolved !== 'dark' && resolved !== 'light') resolved = 'light';
+                  document.documentElement.setAttribute('data-theme', resolved);
+                  document.documentElement.style.colorScheme = resolved;
                 } catch (e) {}
               })();
             `,
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <AppVisualShell>{children}</AppVisualShell>
+      </body>
     </html>
   );
 }

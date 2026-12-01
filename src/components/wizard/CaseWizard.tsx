@@ -12,6 +12,7 @@ import {
   ProfessionalInfo,
 } from './types';
 import { WizardProgress } from './WizardProgress';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 import { StepProfessional } from './StepProfessional';
 import { StepPatient } from './StepPatient';
 import { StepClinicalCondition } from './StepClinicalCondition';
@@ -588,9 +589,12 @@ export function CaseWizard() {
 
   if (isLoadingSession) {
     return (
-      <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-        <Loader2 size={32} className="spin" style={{ margin: '0 auto 16px', color: 'var(--cyan-primary)' }} />
-        <p>Carregando ambiente clínico e dados da sessão...</p>
+      <div style={{ textAlign: 'center', padding: '64px 0' }}>
+        <FyAlignArc
+          variant="loader"
+          size={116}
+          label="Carregando ambiente clínico e dados da sessão..."
+        />
       </div>
     );
   }
@@ -608,11 +612,13 @@ export function CaseWizard() {
           gap: '12px',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)' }}>
-              Novo Tratamento — Pedido Inicial
-            </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <FyAlignArc variant="mark" size={38} />
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                Novo Tratamento — Pedido Inicial
+              </h1>
             {draft.caseCode && (
               <span
                 style={{
@@ -633,6 +639,7 @@ export function CaseWizard() {
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', marginTop: '2px' }}>
             {draft.patient.fullName ? `Paciente: ${draft.patient.fullName}` : 'Prescrição digital de alinhadores transparentes'}
           </p>
+          </div>
         </div>
 
         {/* Indicador de Salvamento Automático + Botão Iniciar Novo Rascunho */}

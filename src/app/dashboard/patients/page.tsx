@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, UserPlus, Search, FolderPlus, ArrowUpRight, Link2, Check, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 export default function PatientsPage() {
   const router = useRouter();
@@ -126,12 +127,18 @@ export default function PatientsPage() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            Carregando pacientes...
+          <div style={{ textAlign: 'center', padding: '48px 0' }}>
+            <FyAlignArc variant="loader" size={110} label="Carregando pacientes..." />
           </div>
         ) : filteredPatients.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 0' }}>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>Nenhum paciente cadastrado.</p>
+          <div style={{ textAlign: 'center', padding: '52px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+            <FyAlignArc variant="empty" size={124} />
+            <p style={{ color: 'var(--text-main)', fontWeight: 600, fontSize: '1rem', margin: 0 }}>
+              Nenhum paciente cadastrado.
+            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: '0 0 6px' }}>
+              Cadastre um paciente para iniciar a ficha 360° e os tratamentos ortodônticos.
+            </p>
             {can('PATIENT_CREATE') && (
               <button onClick={() => setIsModalOpen(true)} className="btn-primary">
                 Cadastrar Primeiro Paciente

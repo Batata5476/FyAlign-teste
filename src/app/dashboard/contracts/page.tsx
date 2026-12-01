@@ -14,6 +14,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { FyAlignArc } from '@/components/visual/FyAlignArc';
 
 function formatBrlFromCents(cents: number | null | undefined): string {
   if (cents === null || cents === undefined) return '—';
@@ -359,12 +360,18 @@ export default function ContractsPage() {
         )}
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            Carregando carteira de contratos comerciais...
+          <div style={{ textAlign: 'center', padding: '48px 0' }}>
+            <FyAlignArc variant="loader" size={110} label="Carregando carteira de contratos comerciais..." />
           </div>
         ) : items.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--text-muted)' }}>
-            Nenhum tratamento/contrato encontrado para os filtros selecionados.
+          <div style={{ textAlign: 'center', padding: '52px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+            <FyAlignArc variant="empty" size={124} />
+            <p style={{ color: 'var(--text-main)', fontWeight: 600, margin: 0 }}>
+              Nenhum tratamento/contrato encontrado para os filtros selecionados.
+            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', margin: 0 }}>
+              As propostas contratuais aparecem aqui assim que os casos clínicos são submetidos.
+            </p>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
