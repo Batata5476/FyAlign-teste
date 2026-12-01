@@ -1,7 +1,16 @@
 import { validateFileForSlot, validate3DMeshBuffer, SLOTS_METADATA } from '../src/lib/storage/validator';
-import { generateAnonymizedStorageKey, verifyLocalUploadSignature } from '../src/lib/storage/s3';
+import {
+  generateAnonymizedStorageKey,
+  verifyLocalUploadSignature,
+  generateUploadUrl,
+  getLocalStorageVaultRoot,
+} from '../src/lib/storage/s3';
+import { PUT as storageUploadHandler } from '../src/app/api/storage/upload/route';
+import { NextRequest } from 'next/server';
 import { prisma } from '../src/lib/prisma';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 
 async function runPhase2Tests() {
   console.log('====================================================');
@@ -152,6 +161,59 @@ async function runPhase2Tests() {
     where: { id: caseFile.id },
   });
   assert(deletedCheck === null, 'Arquivo de teste removido corretamente com rollback');
+
+  // ----------------------------------------------------
+  // TESTE 6: Upload Fatiado (Chunked PUT) para Scans 3D > 4.5 MB na Vercel
+  // ----------------------------------------------------
+  console.log('\n▶ Teste 6: Upload Fatiado (Chunked Upload) e Integridade MD5/ETag');
+
+  const chunkedKey = `clinics/test-clinic/cases/test-case/slot_11_chunked_${Date.now()}.stl`;
+  const { uploadUrl } = await generateUploadUrl(chunkedKey, 'application/octet-stream');
+
+  const part0 = Buffer.alloc(1024 * 64, 0x41); // 64 KB 'A'
+  const part1 = Buffer.alloc(1024 * 64, 0x42); // 64 KB 'B'
+  const part2 = Buffer.alloc(1024 * 32, 0x43); // 32 KB 'C'
+  const fullExpected = Buffer.concat([part0, part1, part2]);
+  const expectedMd5 = crypto.createHash('md5').update(fullExpected).digest('hex');
+
+  const parts = [part0, part1, part2];
+  let finalRes: Response | null = null;
+  for (let i = 0; i < parts.length; i++) {
+    const reqUrl = `http://localhost:3000${uploadUrl}&chunkIndex=${i}&totalChunks=${parts.length}`;
+    const req = new NextRequest(reqUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: parts[i],
+    });
+    finalRes = await storageUploadHandler(req);
+    assert(finalRes.status === 200, `Bloco ${i + 1}/${parts.length} recebido com HTTP 200`);
+  }
+
+  const returnedEtag = finalRes?.headers.get('ETag')?.replace(/"/g, '');
+  assert(returnedEtag === expectedMd5, 'ETag MD5 do arquivo montado corresponde exatamente ao arquivo original');
+
+  const assembledPath = path.join(getLocalStorageVaultRoot(), chunkedKey);
+  assert(fs.existsSync(assembledPath), 'Arquivo final montado existe no storage-vault');
+  const assembledBytes = fs.readFileSync(assembledPath);
+  assert(Buffer.compare(assembledBytes, fullExpected) === 0, 'Conteúdo binário montado é 100% idêntico byte-a-byte');
+  assert(!fs.existsSync(`${assembledPath}.part.0`), 'Fragmentos temporários (.part.*) removidos após montagem');
+
+  // Limpeza do arquivo de teste
+  if (fs.existsSync(assembledPath)) fs.unlinkSync(assembledPath);
+
+  // Teste de bloqueio contra Path Traversal
+  const badKey = '../../etc/evil.stl';
+  const badTs = Date.now().toString();
+  const badSig = crypto
+    .createHmac('sha256', secret)
+    .update(`${badKey}:${badTs}`)
+    .digest('hex');
+  const traversalReq = new NextRequest(
+    `http://localhost:3000/api/storage/upload?key=${encodeURIComponent(badKey)}&expires=${badTs}&sig=${badSig}`,
+    { method: 'PUT', body: Buffer.from('x') }
+  );
+  const traversalRes = await storageUploadHandler(traversalReq);
+  assert(traversalRes.status === 400, 'Tentativa de Path Traversal na chave de storage é barrada com HTTP 400');
 
   // ----------------------------------------------------
   // RESULTADO CONSOLIDADO

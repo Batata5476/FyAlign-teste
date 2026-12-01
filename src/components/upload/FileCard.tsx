@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { SlotSpecification } from '@/lib/storage/validator';
+import { uploadFileToPresignedUrl } from '@/lib/storage/clientUpload';
 import { STLModalViewer } from '@/components/viewer3d/STLModalViewer';
 import { useAuth } from '@/lib/auth/AuthContext';
 
@@ -56,6 +57,7 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
     if (file) {
       setSelectedFile(file);
       startUpload(file);
+      e.target.value = '';
     }
   };
 
@@ -123,41 +125,25 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
         throw new Error(presignedData.error || 'Erro ao gerar URL de upload');
       }
 
-      const { uploadUrl, fileId } = presignedData;
+      const { uploadUrl, fileId, isCloud } = presignedData;
 
-      // 2. Upload Direto via XMLHttpRequest para acompanhamento de progresso real em streaming
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', uploadUrl, true);
-        if (file.type) {
-          xhr.setRequestHeader('Content-Type', file.type);
-        }
-
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable) {
-            const percent = Math.round((event.loaded / event.total) * 100);
-            setUploadProgress(percent);
-            setUploadedBytes({ loaded: event.loaded, total: event.total });
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve();
-          } else {
-            reject(new Error(`Falha no upload para o storage (HTTP ${xhr.status})`));
-          }
-        };
-
-        xhr.onerror = () => reject(new Error('Erro de conexão ao enviar arquivo'));
-        xhr.send(file);
+      // 2. Upload direto via PUT (S3/R2 direto ou fatiado em blocos de 3 MB no fallback local/Vercel)
+      const { etag } = await uploadFileToPresignedUrl({
+        uploadUrl,
+        file,
+        contentType: file.type || 'application/octet-stream',
+        isCloud: Boolean(isCloud),
+        onProgress: ({ loaded, total, percent }) => {
+          setUploadProgress(percent);
+          setUploadedBytes({ loaded, total });
+        },
       });
 
       // 3. Confirmação do Upload na API
       const confirmRes = await fetch(`/api/cases/${caseId}/files/${fileId}/confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ etag }),
       });
 
       if (!confirmRes.ok) {

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { FileSlotInfo } from './types';
 import { validateFileForSlot } from '@/lib/storage/validator';
+import { uploadFileToPresignedUrl } from '@/lib/storage/clientUpload';
 import { SlotSchematicDrawing } from './SlotSchematicDrawing';
 import { STLModalViewer } from '@/components/viewer3d/STLModalViewer';
 
@@ -167,30 +168,30 @@ export function ClinicalFileSlot({
         throw new Error(errJson.error || 'Falha ao gerar URL de upload');
       }
 
-      const { uploadUrl, fileId } = await uploadUrlRes.json();
+      const { uploadUrl, fileId, isCloud } = await uploadUrlRes.json();
 
       onSlotChange(slotInfo.slotNumber, {
-        progressPercent: 50,
+        progressPercent: 10,
         fileId,
       });
 
-      // 3. Upload direto via HTTP PUT (S3 ou Storage Vault Local)
-      const putRes = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': mimeType,
+      // 3. Upload direto via HTTP PUT (S3/R2 direto ou fatiado em blocos de 3 MB no fallback local/Vercel)
+      const { etag } = await uploadFileToPresignedUrl({
+        uploadUrl,
+        file,
+        contentType: mimeType,
+        isCloud: Boolean(isCloud),
+        onProgress: ({ percent }) => {
+          // Reserva 10% inicial para presigned URL e 10% final para confirmação
+          const mapped = Math.min(90, Math.max(10, Math.round(10 + percent * 0.8)));
+          onSlotChange(slotInfo.slotNumber, {
+            progressPercent: mapped,
+          });
         },
-        body: file,
       });
 
-      if (!putRes.ok) {
-        throw new Error('Falha na transmissão do arquivo para o servidor de armazenamento.');
-      }
-
-      const etag = putRes.headers.get('ETag') || undefined;
-
       onSlotChange(slotInfo.slotNumber, {
-        progressPercent: 80,
+        progressPercent: 92,
       });
 
       // 4. Confirmação do upload no backend
@@ -323,6 +324,7 @@ export function ClinicalFileSlot({
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {
               handleFileSelection(e.target.files[0]);
+              e.target.value = '';
             }
           }}
         />
