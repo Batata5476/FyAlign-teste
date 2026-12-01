@@ -119,7 +119,7 @@ export default function AuditPage() {
             <span>Trilha de Auditoria</span>
             <Database size={16} color="var(--cyan-primary)" />
           </div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '8px', color: '#fff' }}>
+          <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '8px', color: 'var(--text-main)' }}>
             {logs.length} Eventos
           </div>
           <span style={{ fontSize: '0.72rem', color: 'var(--green-emerald)' }}>● Gravado inalteravelmente</span>
@@ -162,7 +162,7 @@ export default function AuditPage() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '8px' }}>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px', flexWrap: 'wrap' }}>
         <button
           onClick={() => setActiveTab('logs')}
           className={activeTab === 'logs' ? 'tab-btn active' : 'tab-btn'}
@@ -196,7 +196,7 @@ export default function AuditPage() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-dim)', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--table-th-text)', textAlign: 'left' }}>
                     <th style={{ padding: '10px' }}>Data / Hora (UTC)</th>
                     <th style={{ padding: '10px' }}>Ação Registrada</th>
                     <th style={{ padding: '10px' }}>Usuário / CRO</th>
@@ -207,15 +207,15 @@ export default function AuditPage() {
                 </thead>
                 <tbody>
                   {logs.map((log) => (
-                    <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <tr key={log.id} style={{ borderBottom: '1px solid var(--table-border)' }}>
                       <td style={{ padding: '10px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                         {new Date(log.createdAt).toLocaleString('pt-BR')}
                       </td>
                       <td style={{ padding: '10px' }}>
                         <span className="badge-action" style={{
-                          background: log.action.includes('APPROVED') ? 'rgba(16, 185, 129, 0.2)' : log.action.includes('REJECTED') ? 'rgba(239, 68, 68, 0.2)' : 'rgba(0, 210, 211, 0.15)',
-                          color: log.action.includes('APPROVED') ? '#10b981' : log.action.includes('REJECTED') ? '#ef4444' : '#00d2d3',
-                          padding: '2px 8px',
+                          background: log.action.includes('APPROVED') ? 'var(--badge-approved-bg)' : log.action.includes('REJECTED') ? 'var(--badge-danger-bg)' : 'var(--badge-setup-bg)',
+                          color: log.action.includes('APPROVED') ? 'var(--badge-approved-text)' : log.action.includes('REJECTED') ? 'var(--badge-danger-text)' : 'var(--badge-setup-text)',
+                          padding: '3px 8px',
                           borderRadius: '4px',
                           fontWeight: 700,
                           fontSize: '0.74rem'
@@ -223,7 +223,7 @@ export default function AuditPage() {
                           {log.action}
                         </span>
                       </td>
-                      <td style={{ padding: '10px', color: '#fff' }}>
+                      <td style={{ padding: '10px', color: 'var(--text-main)' }}>
                         <strong>{log.user.fullName}</strong>
                         {log.user.professionalIdCro && (
                           <span style={{ color: 'var(--cyan-primary)', fontSize: '0.74rem' }}> (CRO: {log.user.professionalIdCro})</span>
@@ -311,24 +311,26 @@ export default function AuditPage() {
           transition: all 0.2s ease;
         }
         .tab-btn:hover {
-          color: #fff;
+          color: var(--text-main);
+          background: var(--btn-ghost-bg);
         }
         .tab-btn.active {
-          background: rgba(0, 210, 211, 0.15);
-          color: var(--cyan-primary);
+          background: var(--badge-setup-bg);
+          color: var(--badge-setup-text);
+          border: 1px solid var(--badge-setup-border);
         }
         .compliance-row {
           display: flex;
           gap: 12px;
           align-items: flex-start;
-          padding: 12px;
-          background: rgba(255, 255, 255, 0.02);
+          padding: 14px;
+          background: var(--btn-ghost-bg);
           border-radius: 8px;
-          border: 1px solid rgba(255, 255, 255, 0.05);
+          border: 1px solid var(--border-subtle);
         }
         .compliance-row strong {
           display: block;
-          color: #fff;
+          color: var(--text-main);
           font-size: 0.9rem;
           margin-bottom: 2px;
         }

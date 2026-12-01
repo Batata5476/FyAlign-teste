@@ -7,8 +7,8 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('roberto@odontoprime.com.br');
-  const [password, setPassword] = useState('Password@123');
+  const [email, setEmail] = useState('admin@fyalign.com');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -45,18 +45,18 @@ export default function LoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Top Banner de Demonstração / Auditoria */}
+      {/* Top Banner */}
       <div style={{
-        background: 'rgba(0, 210, 211, 0.08)',
-        borderBottom: '1px solid rgba(0, 210, 211, 0.2)',
-        padding: '8px 16px',
+        background: 'var(--bg-surface)',
+        borderBottom: '1px solid var(--border-subtle)',
+        padding: '10px 18px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '8px',
         fontSize: '0.82rem',
-        color: '#94a3b8'
+        color: 'var(--text-muted)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{
@@ -68,10 +68,9 @@ export default function LoginPage() {
             boxShadow: '0 0 8px var(--cyan-primary)'
           }}></span>
           <strong style={{ color: 'var(--text-main)' }}>FyAlign B2B Platform</strong>
-          <span>• Fase 1: Arquitetura & Multi-Tenancy Ativa</span>
+          <span>• Portal Clínico & Laboratório 3D</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <span>PostgreSQL/SQLite Ready</span>
           <span>JWT + RBAC</span>
           <span>LGPD Compliant</span>
           <ThemeToggle />
@@ -101,7 +100,7 @@ export default function LoginPage() {
                 justifyContent: 'center',
                 boxShadow: '0 4px 18px var(--cyan-glow)'
               }}>
-                <Sparkles size={26} color="#05101f" />
+                <Sparkles size={26} color="var(--btn-primary-text)" />
               </div>
               <div>
                 <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>
@@ -141,18 +140,19 @@ export default function LoginPage() {
             <div style={{ marginBottom: '24px' }}>
               <h3 style={{ fontSize: '1.4rem', marginBottom: '6px' }}>Acesso à Plataforma</h3>
               <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                Entre com as credenciais da sua clínica ou utilize o acesso rápido abaixo:
+                Entre com o e-mail profissional e senha cadastrados na sua organização.
               </p>
             </div>
 
             {errorMessage && (
               <div style={{
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid var(--crimson-danger)',
+                background: 'var(--badge-danger-bg)',
+                border: '1px solid var(--badge-danger-border)',
                 padding: '12px 16px',
                 borderRadius: 'var(--radius-sm)',
-                color: '#fca5a5',
+                color: 'var(--badge-danger-text)',
                 fontSize: '0.85rem',
+                fontWeight: 500,
                 marginBottom: '20px'
               }}>
                 {errorMessage}
@@ -203,77 +203,22 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Acesso Rápido para Demonstração de Perfis RBAC */}
-            <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid var(--border-subtle)' }}>
+            {/* Acesso Rápido Administrador */}
+            <div style={{ marginTop: '24px', paddingTop: '18px', borderTop: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 <UserCheck size={14} color="var(--cyan-primary)" />
-                <span>Acesso Rápido por Persona (Clínica & Laboratório):</span>
+                <span>Acesso Inicial (Administrador Matriz):</span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('roberto@odontoprime.com.br')}
-                >
-                  👨‍⚕️ Dr. Roberto (Ortodontista)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('larissa@odontoprime.com.br')}
-                >
-                  👩‍💼 Larissa (Assistente)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('felipe@fyalign.com')}
-                >
-                  🏭 Felipe (Conferência & QC)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('adriano@fyalign.com')}
-                >
-                  🔬 Dr. Adriano (Planejador 3D)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('lais@fyalign.com')}
-                >
-                  💬 Laís (Comercial & Suporte)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start' }}
-                  onClick={() => handleQuickLogin('paulo@fyalign.com')}
-                >
-                  💼 Dr. Paulo (Financeiro)
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: '0.76rem', padding: '8px 10px', justifyContent: 'flex-start', gridColumn: '1 / -1' }}
-                  onClick={() => handleQuickLogin('admin@fyalign.com')}
-                >
-                  👑 Administrador Geral FyAlign (Visão Completa)
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ fontSize: '0.8rem', padding: '10px 12px', justifyContent: 'flex-start', width: '100%' }}
+                onClick={() => handleQuickLogin('admin@fyalign.com')}
+              >
+                <Lock size={14} color="var(--cyan-primary)" />
+                <span>Preencher credenciais do Administrador Geral (admin@fyalign.com)</span>
+              </button>
             </div>
           </div>
 

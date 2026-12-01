@@ -112,14 +112,16 @@ export default function CaseUploadPage() {
         bottom: '20px',
         marginTop: '32px',
         padding: '16px 24px',
-        background: 'rgba(10, 23, 42, 0.95)',
+        background: 'var(--bg-card)',
         backdropFilter: 'blur(16px)',
         border: '1px solid var(--border-hover)',
         borderRadius: 'var(--radius-md)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+        flexWrap: 'wrap',
+        gap: '12px',
+        boxShadow: 'var(--shadow-card)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {isComplete ? (
@@ -127,38 +129,38 @@ export default function CaseUploadPage() {
               width: '38px',
               height: '38px',
               borderRadius: '50%',
-              background: 'rgba(16, 185, 129, 0.25)',
-              border: '1px solid rgba(16, 185, 129, 0.5)',
+              background: 'var(--badge-approved-bg)',
+              border: '1px solid var(--badge-approved-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <CheckCircle2 size={20} color="#10b981" />
+              <CheckCircle2 size={20} color="var(--success-text)" />
             </div>
           ) : (
             <div style={{
               width: '38px',
               height: '38px',
               borderRadius: '50%',
-              background: 'rgba(245, 158, 11, 0.25)',
-              border: '1px solid rgba(245, 158, 11, 0.5)',
+              background: 'var(--badge-warning-bg)',
+              border: '1px solid var(--badge-warning-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0
             }}>
-              <AlertTriangle size={20} color="#fbbf24" />
+              <AlertTriangle size={20} color="var(--warning-text)" />
             </div>
           )}
           <div>
-            <p style={{ fontWeight: 600, fontSize: '0.94rem', color: '#ffffff' }}>
+            <p style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-main)' }}>
               {isComplete
                 ? 'Todos os 12 arquivos obrigatórios foram validados com sucesso!'
                 : `Documentação pendente: ${caseData.progress?.totalCompleted} de ${caseData.progress?.totalRequired} arquivos obrigatórios.`}
             </p>
-            <p style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.85)', marginTop: '2px' }}>
-              Upload direto seguro via AWS S3 Presigned URLs com anonimização por UUIDs.
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Upload direto seguro com anonimização por UUIDs.
             </p>
           </div>
         </div>

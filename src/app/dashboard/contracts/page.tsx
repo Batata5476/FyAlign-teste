@@ -32,9 +32,9 @@ function getContractBadge(contract: any) {
           fontWeight: 700,
           padding: '3px 9px',
           borderRadius: '12px',
-          background: 'rgba(148, 163, 184, 0.14)',
-          color: '#cbd5e1',
-          border: '1px solid rgba(148, 163, 184, 0.35)',
+          background: 'var(--badge-draft-bg)',
+          color: 'var(--badge-draft-text)',
+          border: '1px solid var(--badge-draft-border)',
         }}
       >
         Sem Proposta
@@ -50,9 +50,9 @@ function getContractBadge(contract: any) {
           fontWeight: 700,
           padding: '3px 9px',
           borderRadius: '12px',
-          background: 'rgba(16, 185, 129, 0.14)',
-          color: '#34d399',
-          border: '1px solid rgba(16, 185, 129, 0.35)',
+          background: 'var(--badge-approved-bg)',
+          color: 'var(--badge-approved-text)',
+          border: '1px solid var(--badge-approved-border)',
         }}
       >
         {contract.status === 'AMENDED'
@@ -70,9 +70,9 @@ function getContractBadge(contract: any) {
           fontWeight: 700,
           padding: '3px 9px',
           borderRadius: '12px',
-          background: 'rgba(245, 158, 11, 0.14)',
-          color: '#fbbf24',
-          border: '1px solid rgba(245, 158, 11, 0.35)',
+          background: 'var(--badge-warning-bg)',
+          color: 'var(--badge-warning-text)',
+          border: '1px solid var(--badge-warning-border)',
         }}
       >
         Aguardando Confirmação
@@ -87,9 +87,9 @@ function getContractBadge(contract: any) {
         fontWeight: 700,
         padding: '3px 9px',
         borderRadius: '12px',
-        background: 'rgba(239, 68, 68, 0.14)',
-        color: '#f87171',
-        border: '1px solid rgba(239, 68, 68, 0.35)',
+        background: 'var(--badge-danger-bg)',
+        color: 'var(--badge-danger-text)',
+        border: '1px solid var(--badge-danger-border)',
       }}
     >
       {contract.status}
@@ -215,9 +215,9 @@ export default function ContractsPage() {
             <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
               Aguardando Confirmação
             </span>
-            <Clock size={18} color="#fbbf24" />
+            <Clock size={18} color="var(--warning-text)" />
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#fbbf24' }}>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--warning-text)' }}>
             {kpis.awaitingConfirmation}
           </div>
           <p style={{ fontSize: '0.76rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -230,7 +230,7 @@ export default function ContractsPage() {
             <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
               Sem Proposta Emitida
             </span>
-            <FileText size={18} color="#94a3b8" />
+            <FileText size={18} color="var(--text-dim)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {kpis.withoutProposal}
@@ -240,14 +240,14 @@ export default function ContractsPage() {
           </p>
         </div>
 
-        <div className="glass-panel" style={{ padding: '18px', border: '1px solid rgba(16, 185, 129, 0.28)' }}>
+        <div className="glass-panel" style={{ padding: '18px', border: '1px solid var(--badge-approved-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.76rem', color: '#34d399', fontWeight: 700, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.76rem', color: 'var(--success-text)', fontWeight: 700, textTransform: 'uppercase' }}>
               Contratos Ativos
             </span>
-            <CheckCircle2 size={18} color="#34d399" />
+            <CheckCircle2 size={18} color="var(--success-text)" />
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#34d399' }}>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--success-text)' }}>
             {kpis.activeConfirmed}
           </div>
           <p style={{ fontSize: '0.76rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -257,12 +257,12 @@ export default function ContractsPage() {
 
         <div className="glass-panel" style={{ padding: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.76rem', color: '#f87171', fontWeight: 700, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.76rem', color: 'var(--danger-text)', fontWeight: 700, textTransform: 'uppercase' }}>
               Refinamentos Pendentes
             </span>
-            <AlertTriangle size={18} color="#f87171" />
+            <AlertTriangle size={18} color="var(--danger-text)" />
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: kpis.pendingCommercialRefinements > 0 ? '#f87171' : 'var(--text-main)' }}>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: kpis.pendingCommercialRefinements > 0 ? 'var(--danger-text)' : 'var(--text-main)' }}>
             {kpis.pendingCommercialRefinements}
           </div>
           <p style={{ fontSize: '0.76rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -348,9 +348,9 @@ export default function ContractsPage() {
               padding: '12px 16px',
               marginBottom: '16px',
               borderRadius: '8px',
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
-              color: '#f87171',
+              background: 'var(--badge-danger-bg)',
+              border: '1px solid var(--badge-danger-border)',
+              color: 'var(--badge-danger-text)',
               fontSize: '0.85rem',
             }}
           >
@@ -419,7 +419,7 @@ export default function ContractsPage() {
                           : 'Aguardando emissão de proposta'}
                       </div>
                       {item.pendingCommercialRefinementsCount > 0 && (
-                        <div style={{ fontSize: '0.73rem', color: '#f87171', fontWeight: 700, marginTop: '3px' }}>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--danger-text)', fontWeight: 700, marginTop: '3px' }}>
                           ⚠ {item.pendingCommercialRefinementsCount} refinamento(s) aguardando aprovação comercial
                         </div>
                       )}
@@ -441,11 +441,11 @@ export default function ContractsPage() {
                     </td>
 
                     <td>
-                      <div style={{ fontSize: '0.76rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{ color: item.doubleTrigger.hasInitialApprovedSetup ? '#34d399' : '#fbbf24' }}>
+                      <div style={{ fontSize: '0.76rem', display: 'flex', flexDirection: 'column', gap: '2px', fontWeight: 600 }}>
+                        <span style={{ color: item.doubleTrigger.hasInitialApprovedSetup ? 'var(--success-text)' : 'var(--warning-text)' }}>
                           {item.doubleTrigger.hasInitialApprovedSetup ? '✓ Setup aprovado' : '⏳ Setup pendente'}
                         </span>
-                        <span style={{ color: item.doubleTrigger.isContractConfirmed ? '#34d399' : '#fbbf24' }}>
+                        <span style={{ color: item.doubleTrigger.isContractConfirmed ? 'var(--success-text)' : 'var(--warning-text)' }}>
                           {item.doubleTrigger.isContractConfirmed ? '✓ Contrato confirmado' : '⏳ Contrato pendente'}
                         </span>
                       </div>

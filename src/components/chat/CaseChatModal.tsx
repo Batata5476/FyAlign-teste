@@ -453,8 +453,8 @@ export const CaseChatModal: React.FC<CaseChatModalProps> = ({
           box-shadow: 0 0 0 3px var(--focus-ring);
         }
         .btn-send-message {
-          background: #00d2d3;
-          color: #0a192f;
+          background: var(--cyan-primary);
+          color: var(--btn-primary-text);
           border: none;
           padding: 0 1.2rem;
           border-radius: 8px;
@@ -466,13 +466,13 @@ export const CaseChatModal: React.FC<CaseChatModalProps> = ({
           cursor: not-allowed;
         }
         :global(.tooth-badge-interactive) {
-          background: rgba(0, 210, 211, 0.2);
-          color: #00d2d3;
+          background: var(--badge-setup-bg);
+          color: var(--badge-setup-text);
           font-weight: 700;
           padding: 0.1rem 0.35rem;
           border-radius: 4px;
           cursor: help;
-          border-bottom: 1px dashed #00d2d3;
+          border-bottom: 1px dashed var(--cyan-primary);
         }
       `}</style>
     </div>

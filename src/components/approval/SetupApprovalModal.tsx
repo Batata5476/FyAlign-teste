@@ -233,25 +233,26 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         .approval-card {
           width: 100%;
           max-width: 580px;
-          background: #0f2744;
-          border: 1px solid rgba(0, 210, 211, 0.35);
+          background: var(--bg-card);
+          border: 1px solid var(--border-hover);
           border-radius: 14px;
-          box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+          box-shadow: var(--shadow-elevated);
           overflow: hidden;
         }
         .modal-header-approve {
-          background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(10, 25, 47, 0.8));
+          background: var(--badge-approved-bg);
           padding: 1.5rem;
-          border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+          border-bottom: 1px solid var(--badge-approved-border);
         }
         .modal-header-reject {
-          background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(10, 25, 47, 0.8));
+          background: var(--badge-danger-bg);
           padding: 1.5rem;
-          border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+          border-bottom: 1px solid var(--badge-danger-border);
         }
         .badge-setup-v {
-          background: rgba(0, 210, 211, 0.2);
-          color: #00d2d3;
+          background: var(--badge-setup-bg);
+          color: var(--badge-setup-text);
+          border: 1px solid var(--badge-setup-border);
           font-size: 0.75rem;
           font-weight: 700;
           padding: 0.2rem 0.5rem;
@@ -262,20 +263,20 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         h2 {
           font-size: 1.25rem;
           font-weight: 700;
-          color: #fff;
+          color: var(--text-main);
           margin: 0;
         }
         p {
           font-size: 0.85rem;
-          color: #94a3b8;
+          color: var(--text-muted);
           margin: 0.3rem 0 0;
         }
         .approval-body {
           padding: 1.5rem;
         }
         .summary-box {
-          background: #091728;
-          border: 1px solid rgba(255, 255, 255, 0.08);
+          background: var(--input-bg);
+          border: 1px solid var(--border-subtle);
           border-radius: 8px;
           padding: 1rem;
           margin-bottom: 1rem;
@@ -286,24 +287,24 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         .summary-item .label {
           display: block;
           font-size: 0.75rem;
-          color: #64748b;
+          color: var(--text-muted);
         }
         .summary-item .value {
           font-size: 0.95rem;
           font-weight: 600;
-          color: #e2e8f0;
+          color: var(--text-main);
         }
         .summary-item .highlight {
-          color: #10b981;
+          color: var(--emerald-success);
         }
         .alert-legal {
-          background: rgba(245, 158, 11, 0.12);
-          border: 1px solid rgba(245, 158, 11, 0.3);
+          background: var(--badge-warning-bg);
+          border: 1px solid var(--badge-warning-border);
           border-radius: 8px;
           padding: 0.8rem;
           font-size: 0.82rem;
-          color: #fde68a;
-          line-height: 1.4;
+          color: var(--badge-warning-text);
+          line-height: 1.45;
           margin-bottom: 1rem;
         }
         .checkbox-legal {
@@ -311,10 +312,10 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
           align-items: flex-start;
           gap: 0.6rem;
           font-size: 0.83rem;
-          color: #cbd5e1;
+          color: var(--text-secondary);
           cursor: pointer;
           margin-bottom: 1rem;
-          line-height: 1.4;
+          line-height: 1.45;
         }
         .checkbox-legal input {
           margin-top: 0.2rem;
@@ -325,27 +326,29 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         label {
           display: block;
           font-size: 0.8rem;
-          color: #94a3b8;
+          color: var(--text-secondary);
+          font-weight: 600;
           margin-bottom: 0.4rem;
         }
         textarea {
           width: 100%;
-          background: #091728;
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: var(--input-bg);
+          border: 1px solid var(--input-border);
           border-radius: 8px;
-          color: #fff;
+          color: var(--input-text);
           padding: 0.7rem;
           font-size: 0.88rem;
           resize: vertical;
         }
         textarea:focus {
           outline: none;
-          border-color: #00d2d3;
+          border-color: var(--cyan-primary);
+          box-shadow: 0 0 0 3px var(--focus-ring);
         }
         .error-box {
-          background: rgba(239, 68, 68, 0.15);
-          border: 1px solid #ef4444;
-          color: #fca5a5;
+          background: var(--badge-danger-bg);
+          border: 1px solid var(--badge-danger-border);
+          color: var(--badge-danger-text);
           padding: 0.6rem 0.8rem;
           border-radius: 6px;
           font-size: 0.8rem;
@@ -353,16 +356,16 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         }
         .approval-footer {
           padding: 1.2rem 1.5rem;
-          background: rgba(10, 25, 47, 0.5);
-          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          background: var(--bg-surface);
+          border-top: 1px solid var(--border-subtle);
           display: flex;
           justify-content: flex-end;
           gap: 0.8rem;
         }
         .btn-cancel {
-          background: transparent;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          color: #94a3b8;
+          background: var(--btn-ghost-bg);
+          border: 1px solid var(--btn-secondary-border);
+          color: var(--text-main);
           padding: 0.6rem 1.2rem;
           border-radius: 8px;
           font-weight: 600;

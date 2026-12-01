@@ -232,10 +232,10 @@ export function StageUploadModal({
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          background: '#0d131f',
+          background: 'var(--bg-surface)',
           border: '1px solid var(--border-hover)',
           borderRadius: '16px',
-          boxShadow: '0 24px 60px rgba(0,0,0,0.6)',
+          boxShadow: 'var(--shadow-elevated)',
           overflow: 'hidden',
         }}
       >
@@ -247,13 +247,13 @@ export function StageUploadModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(255, 255, 255, 0.02)',
+            background: 'var(--bg-card)',
           }}
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Layers size={20} color="var(--cyan-primary)" />
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#ffffff' }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)' }}>
                 Publicar Setup Virtual (v{nextVersion})
               </h2>
             </div>
@@ -295,7 +295,7 @@ export function StageUploadModal({
               padding: '28px 20px',
               textAlign: 'center',
               cursor: 'pointer',
-              background: isDragging ? 'rgba(0, 210, 211, 0.08)' : 'rgba(0, 0, 0, 0.25)',
+              background: isDragging ? 'var(--upload-drag-bg)' : 'var(--upload-empty-bg)',
               transition: 'all 0.2s ease',
             }}
           >
@@ -469,19 +469,19 @@ export function StageUploadModal({
           {validationErrors.length > 0 && (
             <div
               style={{
-                background: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
+                background: 'var(--badge-danger-bg)',
+                border: '1px solid var(--badge-danger-border)',
                 borderRadius: '8px',
                 padding: '12px 16px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <AlertCircle size={16} color="var(--crimson-danger)" />
-                <strong style={{ fontSize: '0.85rem', color: '#fca5a5' }}>
+                <AlertCircle size={16} color="var(--danger-text)" />
+                <strong style={{ fontSize: '0.85rem', color: 'var(--badge-danger-text)' }}>
                   Problemas identificados nos arquivos:
                 </strong>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.8rem', color: '#fca5a5', lineHeight: 1.5 }}>
+              <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.8rem', color: 'var(--badge-danger-text)', lineHeight: 1.5 }}>
                 {validationErrors.map((err, i) => (
                   <li key={i}>{err}</li>
                 ))}
@@ -493,19 +493,19 @@ export function StageUploadModal({
           {warnings.length > 0 && validationErrors.length === 0 && (
             <div
               style={{
-                background: 'rgba(234, 179, 8, 0.1)',
-                border: '1px solid rgba(234, 179, 8, 0.3)',
+                background: 'var(--badge-warning-bg)',
+                border: '1px solid var(--badge-warning-border)',
                 borderRadius: '8px',
                 padding: '12px 16px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <AlertTriangle size={16} color="#eab308" />
-                <strong style={{ fontSize: '0.85rem', color: '#fef08a' }}>
+                <AlertTriangle size={16} color="var(--warning-text)" />
+                <strong style={{ fontSize: '0.85rem', color: 'var(--badge-warning-text)' }}>
                   Aviso sobre a sequência clínica:
                 </strong>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.8rem', color: '#fef08a', lineHeight: 1.5 }}>
+              <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.8rem', color: 'var(--badge-warning-text)', lineHeight: 1.5 }}>
                 {warnings.map((warn, i) => (
                   <li key={i}>{warn}</li>
                 ))}
@@ -517,11 +517,11 @@ export function StageUploadModal({
           {uploadError && (
             <div
               style={{
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid var(--crimson-danger)',
+                background: 'var(--badge-danger-bg)',
+                border: '1px solid var(--badge-danger-border)',
                 borderRadius: '8px',
                 padding: '12px 16px',
-                color: '#fca5a5',
+                color: 'var(--badge-danger-text)',
                 fontSize: '0.84rem',
               }}
             >
@@ -570,26 +570,23 @@ export function StageUploadModal({
             ) : fileItems.length === 0 ? (
               <span>Selecione ao menos os arquivos do Estágio 0 (superior e inferior)</span>
             ) : (
-              <span style={{ color: '#fca5a5' }}>Corrija as pendências acima para liberar</span>
+              <span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>Corrija as pendências acima para liberar</span>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isUploading}
-              className="btn-secondary"
-              style={{
-                padding: '8px 16px',
-                fontSize: '0.85rem',
-                background: 'rgba(255, 255, 255, 0.08)',
-                color: '#ffffff',
-                border: '1px solid var(--border-hover)',
-              }}
-            >
-              Cancelar
-            </button>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isUploading}
+                className="btn-secondary"
+                style={{
+                  padding: '8px 16px',
+                  fontSize: '0.85rem',
+                }}
+              >
+                Cancelar
+              </button>
             <button
               type="button"
               onClick={handlePublish}

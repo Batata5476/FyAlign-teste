@@ -393,9 +393,9 @@ export function PrescriptionForm({
                   value={iprMaxMm}
                   onChange={(e) => handleFieldChange(setIprMaxMm, parseFloat(e.target.value))}
                 >
-                  <option value={0.2} style={{ background: '#0a172a' }}>Até 0.2 mm por contato (Super conservador)</option>
-                  <option value={0.3} style={{ background: '#0a172a' }}>Até 0.3 mm por contato (Padrão ouro ortodôntico)</option>
-                  <option value={0.5} style={{ background: '#0a172a' }}>Até 0.5 mm por contato (Máximo moderado)</option>
+                  <option value={0.2}>Até 0.2 mm por contato (Super conservador)</option>
+                  <option value={0.3}>Até 0.3 mm por contato (Padrão ouro ortodôntico)</option>
+                  <option value={0.5}>Até 0.5 mm por contato (Máximo moderado)</option>
                 </select>
               </div>
             )}
@@ -480,11 +480,11 @@ export function PrescriptionForm({
 
             {submitError && (
               <div style={{
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid var(--crimson-danger)',
+                background: 'var(--badge-danger-bg)',
+                border: '1px solid var(--badge-danger-border)',
                 padding: '12px 16px',
                 borderRadius: '8px',
-                color: '#fca5a5',
+                color: 'var(--badge-danger-text)',
                 fontSize: '0.85rem',
                 marginBottom: '20px'
               }}>
@@ -493,7 +493,7 @@ export function PrescriptionForm({
             )}
 
             {/* Informações do Profissional Responsável (F3.12) */}
-            <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '8px', marginBottom: '20px', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ background: 'var(--input-bg)', padding: '16px', borderRadius: '8px', marginBottom: '20px', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Cirurgião-Dentista Solicitante:</span>
                 <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)' }}>{userName}</strong>

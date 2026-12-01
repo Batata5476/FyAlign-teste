@@ -174,8 +174,9 @@ export default function PatientsPage() {
                               fontSize: '0.74rem',
                               padding: '3px 8px',
                               borderRadius: '999px',
-                              background: 'rgba(59, 130, 246, 0.14)',
-                              color: '#93c5fd',
+                              background: 'var(--info-bg)',
+                              color: 'var(--info-text)',
+                              border: '1px solid var(--info-border)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
@@ -266,7 +267,7 @@ export default function PatientsPage() {
             </div>
 
             {errorMsg && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid var(--crimson-danger)', padding: '10px 14px', borderRadius: '6px', color: '#fca5a5', fontSize: '0.82rem', marginBottom: '18px' }}>
+              <div style={{ background: 'var(--badge-danger-bg)', border: '1px solid var(--badge-danger-border)', padding: '10px 14px', borderRadius: '6px', color: 'var(--badge-danger-text)', fontSize: '0.82rem', marginBottom: '18px' }}>
                 {errorMsg}
               </div>
             )}
@@ -305,9 +306,9 @@ export default function PatientsPage() {
                     Gênero *
                   </label>
                   <select className="form-input" value={gender} onChange={(e) => setGender(e.target.value)}>
-                    <option value="Feminino" style={{ background: '#0a172a' }}>Feminino</option>
-                    <option value="Masculino" style={{ background: '#0a172a' }}>Masculino</option>
-                    <option value="Outro" style={{ background: '#0a172a' }}>Outro</option>
+                    <option value="Feminino">Feminino</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Outro">Outro</option>
                   </select>
                 </div>
               </div>

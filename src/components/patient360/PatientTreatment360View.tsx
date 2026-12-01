@@ -2448,10 +2448,10 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
               <div>
                 <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '5px' }}>Sistema da Clínica</label>
                 <select className="form-input" value={erpProvider} onChange={(e) => setErpProvider(e.target.value as any)}>
-                  <option value="CLINICORP" style={{ background: '#0a172a' }}>Clinicorp</option>
-                  <option value="SIMPLES_DENTAL" style={{ background: '#0a172a' }}>Simples Dental</option>
-                  <option value="DENTAL_OFFICE" style={{ background: '#0a172a' }}>Dental Office</option>
-                  <option value="OTHER" style={{ background: '#0a172a' }}>Outro Prontuário</option>
+                  <option value="CLINICORP">Clinicorp</option>
+                  <option value="SIMPLES_DENTAL">Simples Dental</option>
+                  <option value="DENTAL_OFFICE">Dental Office</option>
+                  <option value="OTHER">Outro Prontuário</option>
                 </select>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -2623,9 +2623,9 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
               <div>
                 <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '5px' }}>Status CAD no Nemo</label>
                 <select className="form-input" value={nemoStatusInput} onChange={(e) => setNemoStatusInput(e.target.value as any)}>
-                  <option value="INSERTED" style={{ background: '#0a172a' }}>Inserido no Nemo (Pronto p/ Dr. Adriano)</option>
-                  <option value="PENDING" style={{ background: '#0a172a' }}>Pendente de Inserção</option>
-                  <option value="ERROR" style={{ background: '#0a172a' }}>Erro / Malha STL Inválida</option>
+                  <option value="INSERTED">Inserido no Nemo (Pronto p/ Dr. Adriano)</option>
+                  <option value="PENDING">Pendente de Inserção</option>
+                  <option value="ERROR">Erro / Malha STL Inválida</option>
                 </select>
               </div>
               <div>
@@ -2662,20 +2662,20 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '5px' }}>Marco</label>
                   <select className="form-input" value={commEventType} onChange={(e) => setCommEventType(e.target.value as any)}>
-                    <option value="SETUP_SENT" style={{ background: '#0a172a' }}>Setup Enviado</option>
-                    <option value="BUDGET_SENT" style={{ background: '#0a172a' }}>Orçamento Enviado</option>
-                    <option value="CLIENT_APPROVAL_RECORDED" style={{ background: '#0a172a' }}>Aceite Comercial Registrado</option>
-                    <option value="SHIPMENT_NOTIFIED" style={{ background: '#0a172a' }}>Rastreio Informado</option>
-                    <option value="COMMERCIAL_NOTE" style={{ background: '#0a172a' }}>Acompanhamento Comercial</option>
+                    <option value="SETUP_SENT">Setup Enviado</option>
+                    <option value="BUDGET_SENT">Orçamento Enviado</option>
+                    <option value="CLIENT_APPROVAL_RECORDED">Aceite Comercial Registrado</option>
+                    <option value="SHIPMENT_NOTIFIED">Rastreio Informado</option>
+                    <option value="COMMERCIAL_NOTE">Acompanhamento Comercial</option>
                   </select>
                 </div>
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '5px' }}>Canal</label>
                   <select className="form-input" value={commChannel} onChange={(e) => setCommChannel(e.target.value as any)}>
-                    <option value="WHATSAPP" style={{ background: '#0a172a' }}>WhatsApp</option>
-                    <option value="PORTAL" style={{ background: '#0a172a' }}>Portal FyAlign</option>
-                    <option value="PHONE" style={{ background: '#0a172a' }}>Telefone</option>
-                    <option value="EMAIL" style={{ background: '#0a172a' }}>E-mail</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="PORTAL">Portal FyAlign</option>
+                    <option value="PHONE">Telefone</option>
+                    <option value="EMAIL">E-mail</option>
                   </select>
                 </div>
               </div>
@@ -2753,16 +2753,16 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Modelo de Produção</label>
                   <select className="form-input" value={pkgProductionModel} onChange={(e) => setPkgProductionModel(e.target.value as any)}>
-                    <option value="HYBRID" style={{ background: '#0a172a' }}>HYBRID (Lotes Híbridos)</option>
-                    <option value="PHASED_BATCHES" style={{ background: '#0a172a' }}>PHASED_BATCHES (Levas Programadas)</option>
-                    <option value="ALL_AT_ONCE" style={{ background: '#0a172a' }}>ALL_AT_ONCE (Integral)</option>
+                    <option value="HYBRID">HYBRID (Lotes Híbridos)</option>
+                    <option value="PHASED_BATCHES">PHASED_BATCHES (Levas Programadas)</option>
+                    <option value="ALL_AT_ONCE">ALL_AT_ONCE (Integral)</option>
                   </select>
                 </div>
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Modelo de Entrega</label>
                   <select className="form-input" value={pkgDeliveryModel} onChange={(e) => setPkgDeliveryModel(e.target.value as any)}>
-                    <option value="BATCHED" style={{ background: '#0a172a' }}>BATCHED (Por Leva)</option>
-                    <option value="SINGLE_SHIPMENT" style={{ background: '#0a172a' }}>SINGLE_SHIPMENT (Remessa Única)</option>
+                    <option value="BATCHED">BATCHED (Por Leva)</option>
+                    <option value="SINGLE_SHIPMENT">SINGLE_SHIPMENT (Remessa Única)</option>
                   </select>
                 </div>
               </div>
@@ -2792,8 +2792,8 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Tipo Dia Prod.</label>
                   <select className="form-input" value={pkgProdSlaDayType} onChange={(e) => setPkgProdSlaDayType(e.target.value as any)}>
-                    <option value="BUSINESS_DAYS" style={{ background: '#0a172a' }}>Dias Úteis</option>
-                    <option value="CALENDAR_DAYS" style={{ background: '#0a172a' }}>Dias Corridos</option>
+                    <option value="BUSINESS_DAYS">Dias Úteis</option>
+                    <option value="CALENDAR_DAYS">Dias Corridos</option>
                   </select>
                 </div>
               </div>
@@ -2891,8 +2891,8 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                   value={refDecisionApproved ? 'APPROVE' : 'REJECT'}
                   onChange={(e) => setRefDecisionApproved(e.target.value === 'APPROVE')}
                 >
-                  <option value="APPROVE" style={{ background: '#0a172a' }}>Aprovar Comercialmente</option>
-                  <option value="REJECT" style={{ background: '#0a172a' }}>Reprovar / Cancelar Orçamento Extra</option>
+                  <option value="APPROVE">Aprovar Comercialmente</option>
+                  <option value="REJECT">Reprovar / Cancelar Orçamento Extra</option>
                 </select>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -2903,8 +2903,8 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                     value={refDecisionCovered ? 'COVERED' : 'EXTRA'}
                     onChange={(e) => setRefDecisionCovered(e.target.value === 'COVERED')}
                   >
-                    <option value="EXTRA" style={{ background: '#0a172a' }}>Cobrança Extra-Franquia</option>
-                    <option value="COVERED" style={{ background: '#0a172a' }}>Isento / Coberto pelo Contrato</option>
+                    <option value="EXTRA">Cobrança Extra-Franquia</option>
+                    <option value="COVERED">Isento / Coberto pelo Contrato</option>
                   </select>
                 </div>
                 <div>
@@ -2952,19 +2952,19 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Tipo de Marco</label>
                   <select className="form-input" value={commercialEvType} onChange={(e) => setCommercialEvType(e.target.value as any)}>
-                    <option value="BUDGET_SENT" style={{ background: '#0a172a' }}>Orçamento Enviado</option>
-                    <option value="CLIENT_APPROVAL_RECORDED" style={{ background: '#0a172a' }}>Aceite Comercial Registrado</option>
-                    <option value="COMMERCIAL_NOTE" style={{ background: '#0a172a' }}>Nota / Negociação Comercial</option>
+                    <option value="BUDGET_SENT">Orçamento Enviado</option>
+                    <option value="CLIENT_APPROVAL_RECORDED">Aceite Comercial Registrado</option>
+                    <option value="COMMERCIAL_NOTE">Nota / Negociação Comercial</option>
                   </select>
                 </div>
                 <div>
                   <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Canal</label>
                   <select className="form-input" value={commercialEvChannel} onChange={(e) => setCommercialEvChannel(e.target.value as any)}>
-                    <option value="WHATSAPP" style={{ background: '#0a172a' }}>WhatsApp</option>
-                    <option value="PORTAL" style={{ background: '#0a172a' }}>Portal FyAlign</option>
-                    <option value="EMAIL" style={{ background: '#0a172a' }}>E-mail</option>
-                    <option value="PHONE" style={{ background: '#0a172a' }}>Telefone</option>
-                    <option value="INTERNAL" style={{ background: '#0a172a' }}>Registro Interno</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="PORTAL">Portal FyAlign</option>
+                    <option value="EMAIL">E-mail</option>
+                    <option value="PHONE">Telefone</option>
+                    <option value="INTERNAL">Registro Interno</option>
                   </select>
                 </div>
               </div>

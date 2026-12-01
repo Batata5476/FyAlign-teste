@@ -143,16 +143,16 @@ export function OdontogramFDI({
         {/* Legenda dos Estados */}
         <div style={{ display: 'flex', gap: '14px', fontSize: '0.78rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(15, 33, 61, 0.9)', border: '1px solid rgba(255,255,255,0.2)' }} />
+            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'var(--input-bg)', border: '1px solid var(--border-subtle)' }} />
             <span style={{ color: 'var(--text-dim)' }}>Normal (Mover)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(239, 68, 68, 0.3)', border: '1px solid var(--crimson-danger)' }} />
-            <span style={{ color: '#fca5a5', fontWeight: 600 }}>Não Movimentar</span>
+            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'var(--badge-danger-bg)', border: '1px solid var(--crimson-danger)' }} />
+            <span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>Não Movimentar</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(245, 158, 11, 0.3)', border: '1px solid var(--amber-warning)' }} />
-            <span style={{ color: '#fcd34d', fontWeight: 600 }}>Extração</span>
+            <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'var(--badge-warning-bg)', border: '1px solid var(--amber-warning)' }} />
+            <span style={{ color: 'var(--warning-text)', fontWeight: 600 }}>Extração</span>
           </div>
         </div>
       </div>
@@ -206,12 +206,14 @@ export function OdontogramFDI({
         <div style={{
           marginTop: '20px',
           padding: '12px 16px',
-          background: 'rgba(0,0,0,0.3)',
+          background: 'var(--input-bg)',
           borderRadius: '8px',
           border: '1px solid var(--border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '8px',
           fontSize: '0.82rem'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -220,14 +222,14 @@ export function OdontogramFDI({
               Restrições Registradas para o Planejador CAD 3D:
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
             {restrictedTeeth.length > 0 && (
-              <span style={{ color: '#fca5a5' }}>
+              <span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>
                 <strong>{restrictedTeeth.length}</strong> não movimentar ({restrictedTeeth.map(t => `#${t}`).join(', ')})
               </span>
             )}
             {extractedTeeth.length > 0 && (
-              <span style={{ color: '#fcd34d' }}>
+              <span style={{ color: 'var(--warning-text)', fontWeight: 600 }}>
                 <strong>{extractedTeeth.length}</strong> extrações ({extractedTeeth.map(t => `#${t}`).join(', ')})
               </span>
             )}

@@ -157,12 +157,12 @@ export default function CaseSetupViewerPage() {
               </h1>
 
               {isApproved && (
-                <span className="badge-status-approved" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(16, 185, 129, 0.2)', color: '#10b981', padding: '3px 8px', borderRadius: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
+                <span className="badge-status-approved" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--badge-approved-bg)', color: 'var(--badge-approved-text)', border: '1px solid var(--badge-approved-border)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
                   <CheckCircle2 size={13} /> Aprovado / Em Produção
                 </span>
               )}
               {isRejected && (
-                <span className="badge-status-rejected" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(239, 68, 68, 0.2)', color: '#ef4444', padding: '3px 8px', borderRadius: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
+                <span className="badge-status-rejected" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--badge-danger-bg)', color: 'var(--badge-danger-text)', border: '1px solid var(--badge-danger-border)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
                   <AlertCircle size={13} /> Ajuste Solicitado
                 </span>
               )}
@@ -194,7 +194,7 @@ export default function CaseSetupViewerPage() {
                 }}
               >
                 {setupData.setups.map((s: any, idx: number) => (
-                  <option key={s.id} value={idx} style={{ background: '#0a192f', color: '#fff' }}>
+                  <option key={s.id} value={idx}>
                     v{s.versionNumber} ({s.status})
                   </option>
                 ))}
@@ -245,8 +245,8 @@ export default function CaseSetupViewerPage() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    borderColor: 'rgba(239, 68, 68, 0.4)',
-                    color: '#fca5a5',
+                    borderColor: 'var(--badge-danger-border)',
+                    color: 'var(--badge-danger-text)',
                   }}
                 >
                   <RotateCcw size={15} />

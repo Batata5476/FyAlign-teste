@@ -596,7 +596,7 @@ export default function LabKanbanPage() {
             <p>Informe a transportadora e código de rastreamento para notificar a clínica:</p>
 
             <div style={{ marginTop: '12px' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
                 Transportadora:
               </label>
               <select

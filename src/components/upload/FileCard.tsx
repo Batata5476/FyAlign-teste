@@ -252,7 +252,7 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
                 Enviado
               </span>
             ) : slot.required ? (
-              <span style={{ fontSize: '0.7rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--badge-warning-text)', background: 'var(--badge-warning-bg)', border: '1px solid var(--badge-warning-border)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
                 Obrigatório
               </span>
             ) : (
@@ -301,8 +301,8 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
         ) : isUploaded ? (
           /* Estado 3: Concluído com Sucesso (F2.10) */
           <div style={{
-            background: 'rgba(0, 0, 0, 0.25)',
-            border: '1px solid rgba(255,255,255,0.06)',
+            background: 'var(--input-bg)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '8px',
             padding: '10px 12px',
             display: 'flex',
@@ -357,7 +357,7 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#94a3b8',
+                    color: 'var(--text-muted)',
                     cursor: 'pointer',
                     padding: '5px',
                     borderRadius: '4px'
@@ -388,13 +388,14 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
             alignItems: 'center',
             gap: '6px',
             fontSize: '0.75rem',
-            color: '#fca5a5',
+            color: 'var(--badge-danger-text)',
             marginTop: '8px',
-            background: 'rgba(239, 68, 68, 0.15)',
+            background: 'var(--badge-danger-bg)',
+            border: '1px solid var(--badge-danger-border)',
             padding: '6px 10px',
             borderRadius: '4px'
           }}>
-            <AlertCircle size={14} color="var(--crimson-danger)" />
+            <AlertCircle size={14} color="var(--danger-text)" />
             <span>{errorMessage}</span>
           </div>
         )}

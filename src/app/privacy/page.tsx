@@ -30,21 +30,21 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--green-emerald)', fontSize: '1.15rem', marginBottom: '8px' }}>2. Política de Anonimização no Armazenamento (F6.03)</h3>
             <p>
               Nenhum exame radiográfico ou arquivo de malha 3D (.STL/.PLY) é armazenado com nomes próprios, CPFs ou dados identificáveis no nome físico do arquivo ou na chave do bucket S3. Todos os arquivos recebem identificadores únicos gerados criptograficamente através de <strong>UUIDv4</strong> e são isolados por partição de clínica.
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--green-emerald)', fontSize: '1.15rem', marginBottom: '8px' }}>3. Padrões de Segurança Criptográfica (F6.01 e F6.02)</h3>
             <p>
               Todos os dados trafegam exclusivamente por conexões criptografadas com protocolo <strong>TLS 1.3</strong> e cabeçalhos forçados de HSTS e CSP. Em repouso, todos os volumes de banco de dados e repositórios de exames são protegidos por criptografia de padrão militar <strong>AES-256</strong>.
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--green-emerald)', fontSize: '1.15rem', marginBottom: '8px' }}>4. Prazo de Retenção e Guarda Obrigatória (RNF-08)</h3>
             <p>
               Em obediência ao Código de Ética Odontológica e às normas sanitárias vigentes, os prontuários, prescrições eletrônicas e registros de setup virtual são mantidos sob custódia segura e trilha de auditoria inalterável por um prazo mínimo de <strong>5 (cinco) anos</strong>.

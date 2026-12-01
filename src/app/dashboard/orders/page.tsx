@@ -100,7 +100,7 @@ export default function OrdersB2BPage() {
             <span>Total de Ordens Emitidas</span>
             <Layers size={16} color="var(--cyan-primary)" />
           </div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '8px', color: '#fff' }}>
+          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '8px', color: 'var(--text-main)' }}>
             {orders.length} OPs
           </div>
         </div>

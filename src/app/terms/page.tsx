@@ -30,21 +30,21 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--cyan-primary)', fontSize: '1.15rem', marginBottom: '8px' }}>2. Responsabilidade Técnica e Legal Odontológica (RN-02)</h3>
             <p>
               O diagnóstico, indicação clínica, plano de movimentação dentária, aprovação do Setup Virtual e acompanhamento presencial do tratamento são de competência e responsabilidade exclusiva do <strong>Cirurgião-Dentista Responsável</strong>, devidamente inscrito no Conselho Regional de Odontologia (CRO). A equipe da FyAlign atua estritamente como suporte técnico e laboratorial.
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--cyan-primary)', fontSize: '1.15rem', marginBottom: '8px' }}>3. Termo de Consentimento Livre e Esclarecido (TCLE)</h3>
             <p>
               A clínica parceira compromete-se a coletar e manter arquivado o TCLE físico ou digital assinado pelo paciente ou seu responsável legal antes de iniciar a transmissão de dados ou escaneamentos (RN-05).
             </p>
           </section>
 
-          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: '#cbd5e1' }}>
+          <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--cyan-primary)', fontSize: '1.15rem', marginBottom: '8px' }}>4. Imutabilidade e Ordens de Produção (RN-03)</h3>
             <p>
               Uma vez aprovado formalmente o Setup Virtual 3D pelo Cirurgião-Dentista com seu carimbo eletrônico, o caso entra imediatamente em fase de manufatura (termoformagem e corte a laser), tornando-se imutável. Eventuais alterações posteriores requererão solicitação de refinamento vinculado.

@@ -341,10 +341,10 @@ export default function DashboardPage() {
           title="Filtrar tratamentos em produção fabril"
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.82rem', color: '#fbbf24', fontWeight: 600, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--warning-text)', fontWeight: 600, textTransform: 'uppercase' }}>
               Em Fabricação
             </span>
-            <Clock size={20} color="#fbbf24" />
+            <Clock size={20} color="var(--warning-text)" />
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)' }}>
             {inProductionCount}
@@ -368,10 +368,10 @@ export default function DashboardPage() {
           title="Filtrar rascunhos em preenchimento no Wizard"
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
               Rascunhos
             </span>
-            <AlertCircle size={20} color="#94a3b8" />
+            <AlertCircle size={20} color="var(--text-muted)" />
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)' }}>
             {draftsCount}
