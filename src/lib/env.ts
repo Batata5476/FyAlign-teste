@@ -40,7 +40,9 @@ export const env = envSchema.parse({
   AWS_S3_BUCKET_NAME: process.env.AWS_S3_BUCKET_NAME || 'fyalign-cases-vault',
   AWS_S3_ENDPOINT: process.env.AWS_S3_ENDPOINT || undefined,
   SUPABASE_URL: (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim() || undefined,
-  SUPABASE_SERVICE_ROLE_KEY: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim() || undefined,
+  SUPABASE_SERVICE_ROLE_KEY:
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '').trim() ||
+    undefined,
   SUPABASE_STORAGE_BUCKET: (process.env.SUPABASE_STORAGE_BUCKET || 'fyalign-cases-vault').trim(),
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   NODE_ENV: process.env.NODE_ENV || 'development',

@@ -121,11 +121,15 @@ export async function POST(
       uploadUrl,
       isCloud,
     });
-  } catch (error) {
+  } catch (error: any) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.errors[0]?.message }, { status: 400 });
     }
     console.error('Erro ao gerar upload URL:', error);
-    return NextResponse.json({ error: 'Erro ao processar solicitação de upload.' }, { status: 500 });
+    const safeReason =
+      typeof error?.message === 'string' && error.message.includes('Supabase Storage')
+        ? error.message
+        : 'Erro ao processar solicitação de upload.';
+    return NextResponse.json({ error: safeReason }, { status: 500 });
   }
 }

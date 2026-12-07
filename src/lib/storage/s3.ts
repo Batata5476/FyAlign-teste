@@ -102,7 +102,7 @@ async function ensureSupabaseBucket(): Promise<void> {
     return;
   }
 
-  // Cria o bucket privado automaticamente caso ainda não exista no projeto Supabase
+  // Cria o bucket privado automaticamente sem impor file_size_limit acima do teto do plano (ex: 50 MB no plano Free)
   const createRes = await fetch(`${supabaseBaseUrl}/storage/v1/bucket`, {
     method: 'POST',
     headers: supabaseAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -110,7 +110,6 @@ async function ensureSupabaseBucket(): Promise<void> {
       id: supabaseBucket,
       name: supabaseBucket,
       public: false,
-      file_size_limit: 104857600, // 100 MB
     }),
   });
 
@@ -120,6 +119,11 @@ async function ensureSupabaseBucket(): Promise<void> {
   }
 
   const errBody = await createRes.text().catch(() => '');
+  if (errBody.toLowerCase().includes('already exists') || errBody.toLowerCase().includes('duplicate')) {
+    supabaseBucketVerified = true;
+    return;
+  }
+
   throw new Error(
     `Falha ao preparar bucket privado "${supabaseBucket}" no Supabase Storage (HTTP ${createRes.status}): ${errBody}`
   );
