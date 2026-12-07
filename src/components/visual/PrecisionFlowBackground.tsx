@@ -49,8 +49,8 @@ const LIGHT_PALETTE: ThemePalette = {
   lineColor: { r: 0, g: 125, b: 130 },
   cursorHalo: { r: 0, g: 125, b: 130 },
   geometryGrid: { r: 11, g: 27, b: 52 },
-  particleAlphaScale: 0.72,
-  lineAlphaScale: 0.56,
+  particleAlphaScale: 0.85,
+  lineAlphaScale: 0.68,
 };
 
 const DARK_PALETTE: ThemePalette = {
@@ -60,8 +60,8 @@ const DARK_PALETTE: ThemePalette = {
   lineColor: { r: 56, g: 189, b: 248 },
   cursorHalo: { r: 20, g: 212, b: 216 },
   geometryGrid: { r: 148, g: 179, b: 214 },
-  particleAlphaScale: 0.88,
-  lineAlphaScale: 0.68,
+  particleAlphaScale: 0.96,
+  lineAlphaScale: 0.78,
 };
 
 function lerp(a: number, b: number, t: number): number {
@@ -94,12 +94,12 @@ function getIntensityWeight(mode: PrecisionFlowIntensity): {
   geometryPresence: number;
 } {
   if (mode === 'medium') {
-    return { presence: 0.92, cursorStrength: 1.0, geometryPresence: 0.25 };
+    return { presence: 1.0, cursorStrength: 1.12, geometryPresence: 0.2 };
   }
   if (mode === 'geometry') {
-    return { presence: 0.34, cursorStrength: 0.28, geometryPresence: 0.95 };
+    return { presence: 0.44, cursorStrength: 0.32, geometryPresence: 0.9 };
   }
-  return { presence: 0.3, cursorStrength: 0.22, geometryPresence: 0.08 };
+  return { presence: 0.48, cursorStrength: 0.35, geometryPresence: 0.06 };
 }
 
 /**
@@ -164,11 +164,11 @@ export function PrecisionFlowBackground({
     const buildOrganizedField = () => {
       const cores = navigator.hardwareConcurrency || 4;
       const areaFactor = Math.min(1, (width * height) / (1440 * 900));
-      const baseCols = isMobile ? 6 : cores <= 4 ? 9 : 11;
-      const baseRows = isMobile ? 4 : cores <= 4 ? 6 : 7;
+      const baseCols = isMobile ? 9 : cores <= 4 ? 15 : 18;
+      const baseRows = isMobile ? 6 : cores <= 4 ? 9 : 11;
 
-      const cols = Math.max(5, Math.round(baseCols * (0.75 + areaFactor * 0.25)));
-      const rows = Math.max(4, Math.round(baseRows * (0.75 + areaFactor * 0.25)));
+      const cols = Math.max(7, Math.round(baseCols * (0.78 + areaFactor * 0.22)));
+      const rows = Math.max(5, Math.round(baseRows * (0.78 + areaFactor * 0.22)));
 
       const nextParticles: ParticleNode[] = [];
       let seed = 1337;
@@ -183,21 +183,21 @@ export function PrecisionFlowBackground({
           const u = (col + 0.5) / cols;
           const v = (row + 0.5) / rows;
           const archCurve = Math.sin(u * Math.PI) * 0.045;
-          const jitterX = (rand() - 0.5) * (0.42 / cols);
-          const jitterY = (rand() - 0.5) * (0.42 / rows);
+          const jitterX = (rand() - 0.5) * (0.55 / cols);
+          const jitterY = (rand() - 0.5) * (0.55 / rows);
 
-          const depth = 0.38 + rand() * 0.62;
+          const depth = 0.35 + rand() * 0.65;
           nextParticles.push({
-            normX: Math.min(0.98, Math.max(0.02, u + jitterX)),
-            normY: Math.min(0.98, Math.max(0.02, v - archCurve + jitterY)),
+            normX: Math.min(0.985, Math.max(0.015, u + jitterX)),
+            normY: Math.min(0.985, Math.max(0.015, v - archCurve + jitterY)),
             offsetX: 0,
             offsetY: 0,
             vx: 0,
             vy: 0,
             depth,
-            radius: 1.15 + depth * 1.65,
-            phase: u * Math.PI * 2 + v * Math.PI + rand() * 1.4,
-            speed: 0.35 + depth * 0.45,
+            radius: 1.2 + depth * 1.85,
+            phase: u * Math.PI * 2 + v * Math.PI + rand() * 1.6,
+            speed: 0.36 + depth * 0.48,
             shimmerPhase: rand() * Math.PI * 2,
           });
         }
@@ -305,10 +305,10 @@ export function PrecisionFlowBackground({
       drawPrecisionGeometry(currentPalette, currentGeometryPresence);
 
       const t = timestamp * 0.00055;
-      const motionScale = staticOnly ? 0 : isMobile ? 0.45 : 1;
-      const maxLinkDist = isMobile ? 105 : 148;
+      const motionScale = staticOnly ? 0 : isMobile ? 0.5 : 1;
+      const maxLinkDist = isMobile ? 95 : 122;
       const maxLinkDistSq = maxLinkDist * maxLinkDist;
-      const cursorRadius = 175 * (0.65 + currentCursorStrength * 0.35);
+      const cursorRadius = 185 * (0.65 + currentCursorStrength * 0.35);
       const cursorRadiusSq = cursorRadius * cursorRadius;
 
       // Halo atmosférico suave ao redor do cursor (apenas desktop e quando presença é relevante)
@@ -392,13 +392,13 @@ export function PrecisionFlowBackground({
         coords[i] = { x, y, depth: p.depth, alpha, nearCursor };
       }
 
-      // Conexões ocasionais entre partículas próximas (máximo 2 conexões por nó para manter leveza)
+      // Conexões delicadas entre partículas próximas (máximo 3 conexões por nó)
       const lc = currentPalette.lineColor;
       ctx.lineWidth = 0.85;
       for (let i = 0; i < particles.length; i++) {
         const a = coords[i];
         let links = 0;
-        for (let j = i + 1; j < particles.length && links < 2; j++) {
+        for (let j = i + 1; j < particles.length && links < 3; j++) {
           const b = coords[j];
           const dx = a.x - b.x;
           const dy = a.y - b.y;

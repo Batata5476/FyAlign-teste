@@ -105,8 +105,13 @@ export async function POST(
       });
     }
 
-    // Gera a Presigned URL
-    const { uploadUrl, isCloud } = await generateUploadUrl(storageKey, mimeType);
+    // Gera a Presigned URL vinculando o limite máximo de tamanho do slot na assinatura
+    const { uploadUrl, isCloud } = await generateUploadUrl(
+      storageKey,
+      mimeType,
+      900,
+      slotMeta.maxSizeBytes
+    );
 
     return NextResponse.json({
       success: true,

@@ -1,6 +1,8 @@
+import { prisma } from '@/lib/prisma';
+
 /**
- * FyAlign B2B - Módulo de Rate Limiting em Memória (F6.06)
- * Prevenção de ataques de força bruta, abuso de uploads e DoS.
+ * FyAlign B2B - Módulo de Rate Limiting Híbrido (Memória + Banco Compartilhado via AuditLog)
+ * Prevenção de ataques de força bruta em login, convites e operações sensíveis mesmo em ambiente serverless.
  */
 
 interface RateLimitRecord {
@@ -17,11 +19,7 @@ export interface RateLimitResult {
 }
 
 /**
- * Valida se uma chave (geralmente IP ou IP + Rota) excedeu a taxa limite.
- * 
- * @param key Identificador único (ex: "auth:192.168.1.1" ou "api:case-upload:192.168.1.1")
- * @param maxRequests Limite máximo de requisições no intervalo
- * @param windowSeconds Janela temporal em segundos
+ * Valida se uma chave (geralmente IP ou IP + Rota) excedeu a taxa limite em memória.
  */
 export function checkRateLimit(
   key: string,
@@ -38,7 +36,6 @@ export function checkRateLimit(
     memoryStore.set(key, record);
   }
 
-  // Filtrar timestamps que ainda estão dentro da janela de tempo atual
   record.timestamps = record.timestamps.filter((ts) => ts > threshold);
 
   if (record.timestamps.length >= maxRequests) {
@@ -64,15 +61,62 @@ export function checkRateLimit(
 }
 
 /**
- * Limpa o histórico de rate limit para uma chave específica (ex: após login bem-sucedido ou em testes).
+ * Rate limiting distribuído para tentativas de login malsucedidas (compatível com Serverless/Vercel).
+ * Combina contagem rápida em memória + contagem compartilhada no banco (AuditLog.action = 'LOGIN_FAILED').
  */
+export async function checkDistributedLoginRateLimit(
+  ipAddress: string,
+  normalizedEmail: string,
+  maxAttempts: number = 10,
+  windowSeconds: number = 300
+): Promise<RateLimitResult> {
+  const ipKey = `login:ip:${ipAddress}`;
+  const emailKey = `login:email:${normalizedEmail}`;
+
+  const memIp = checkRateLimit(ipKey, maxAttempts * 2, windowSeconds);
+  if (!memIp.allowed) return memIp;
+
+  const memEmail = checkRateLimit(emailKey, maxAttempts, windowSeconds);
+  if (!memEmail.allowed) return memEmail;
+
+  // Camada compartilhada no banco (resiste a múltiplas instâncias serverless)
+  try {
+    const since = new Date(Date.now() - windowSeconds * 1000);
+    const dbFailures = await prisma.auditLog.count({
+      where: {
+        action: 'LOGIN_FAILED',
+        createdAt: { gte: since },
+        OR: [
+          { ipAddress },
+          { payloadDiff: { contains: normalizedEmail } },
+        ],
+      },
+    });
+
+    if (dbFailures >= maxAttempts) {
+      return {
+        allowed: false,
+        remaining: 0,
+        totalLimit: maxAttempts,
+        resetSeconds: windowSeconds,
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.max(0, maxAttempts - dbFailures),
+      totalLimit: maxAttempts,
+      resetSeconds: windowSeconds,
+    };
+  } catch {
+    return memEmail;
+  }
+}
+
 export function resetRateLimit(key: string): void {
   memoryStore.delete(key);
 }
 
-/**
- * Limpa todo o armazenamento de rate limiting.
- */
 export function clearAllRateLimits(): void {
   memoryStore.clear();
 }

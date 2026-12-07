@@ -189,7 +189,7 @@ export default function CaseSetupViewerPage() {
               )}
             </div>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '2px' }}>
-              Paciente: <strong style={{ color: 'var(--text-main)' }}>{setupData.patient?.fullName}</strong> • Responsável: Dr(a). {setupData.doctor?.fullName} (CRO: {setupData.doctor?.professionalIdCro || 'Ativo'})
+              Paciente: <strong style={{ color: 'var(--text-main)' }}>{setupData.patient?.fullName || setupData.patient?.patientCode || 'Paciente'}</strong> • Responsável: Dr(a). {setupData.doctor?.fullName} (CRO: {setupData.doctor?.professionalIdCro || 'Ativo'})
             </p>
             </div>
           </div>

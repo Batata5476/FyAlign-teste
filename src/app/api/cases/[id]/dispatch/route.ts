@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/lib/auth/session';
-import { isFyAlignInternal } from '@/lib/auth/rbac';
+import { authorize } from '@/lib/auth/guard';
 
 const dispatchSchema = z.object({
   carrierName: z.string().min(2, { message: 'Nome da transportadora é obrigatório (ex: Correios Sedex, Loggi, DHL).' }),
@@ -14,17 +13,15 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const sessionUser = await getCurrentUser();
-  if (!sessionUser) {
-    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
+  const auth = await authorize(req, {
+    permission: 'SHIPMENT_DISPATCH',
+    resource: { type: 'LAB' },
+  });
+  if (!auth.authorized) {
+    return auth.response;
   }
 
-  if (!isFyAlignInternal(sessionUser.role)) {
-    return NextResponse.json(
-      { error: 'Apenas a equipe de expedição do laboratório pode despachar alinhadores (F5.14).' },
-      { status: 403 }
-    );
-  }
+  const sessionUser = auth.user;
 
   const caseId = params.id;
   const clinicalCase = await prisma.case.findUnique({

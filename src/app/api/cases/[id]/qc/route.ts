@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/lib/auth/session';
-import { isFyAlignInternal } from '@/lib/auth/rbac';
+import { authorize } from '@/lib/auth/guard';
 
 const qcChecklistSchema = z.object({
   laserMarkingVerified: z.boolean().refine((v) => v === true, {
@@ -27,18 +26,15 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const sessionUser = await getCurrentUser();
-  if (!sessionUser) {
-    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
+  const auth = await authorize(req, {
+    permission: 'QC_EXECUTE',
+    resource: { type: 'LAB' },
+  });
+  if (!auth.authorized) {
+    return auth.response;
   }
 
-  // Apenas equipe de QC/Produção ou Super Admin
-  if (!['PRODUCTION_QC', 'SUPER_ADMIN'].includes(sessionUser.role)) {
-    return NextResponse.json(
-      { error: 'Apenas a equipe de Controle de Qualidade (QC) pode homologar este checklist (F5.13).' },
-      { status: 403 }
-    );
-  }
+  const sessionUser = auth.user;
 
   const caseId = params.id;
   const clinicalCase = await prisma.case.findUnique({

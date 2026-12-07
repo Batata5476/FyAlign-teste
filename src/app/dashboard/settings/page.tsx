@@ -25,6 +25,7 @@ import {
 import { useAuth } from '@/lib/auth/AuthContext';
 import { AppearanceThemeCard } from '@/components/settings/AppearanceThemeCard';
 import { FyAlignArc } from '@/components/visual/FyAlignArc';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 const ROLE_LABELS: Record<string, string> = {
   CLINIC_ADMIN: 'Administrador da Clínica',
@@ -843,14 +844,13 @@ export default function AccountSettingsPage() {
               >
                 Senha Atual
               </label>
-              <input
-                type={showPasswords ? 'text' : 'password'}
+              <PasswordInput
+                externalVisible={showPasswords}
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Informe sua senha atual"
-                className="form-input"
-                style={{ width: '100%' }}
+                autoComplete="current-password"
               />
             </div>
 
@@ -866,14 +866,13 @@ export default function AccountSettingsPage() {
               >
                 Nova Senha Pessoal
               </label>
-              <input
-                type={showPasswords ? 'text' : 'password'}
+              <PasswordInput
+                externalVisible={showPasswords}
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Mínimo de 8 caracteres"
-                className="form-input"
-                style={{ width: '100%' }}
+                autoComplete="new-password"
               />
             </div>
 
@@ -889,14 +888,13 @@ export default function AccountSettingsPage() {
               >
                 Confirmar Nova Senha
               </label>
-              <input
-                type={showPasswords ? 'text' : 'password'}
+              <PasswordInput
+                externalVisible={showPasswords}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
-                className="form-input"
-                style={{ width: '100%' }}
+                autoComplete="new-password"
               />
             </div>
 

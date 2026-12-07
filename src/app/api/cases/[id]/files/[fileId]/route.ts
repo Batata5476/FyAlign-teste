@@ -42,9 +42,13 @@ export async function GET(
       const command = new GetObjectCommand({
         Bucket: env.AWS_S3_BUCKET_NAME,
         Key: file.storageKey,
+        ResponseCacheControl: 'private, no-store, max-age=0',
       });
-      const presignedDownloadUrl = await getSignedUrl(s3Client, command, { expiresIn: 900 });
-      return NextResponse.redirect(presignedDownloadUrl);
+      const presignedDownloadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
+      const redirectRes = NextResponse.redirect(presignedDownloadUrl);
+      redirectRes.headers.set('Cache-Control', 'private, no-store, max-age=0');
+      redirectRes.headers.set('Pragma', 'no-cache');
+      return redirectRes;
     } catch (s3Error) {
       console.error('Erro ao gerar URL S3 de download:', s3Error);
     }
@@ -66,7 +70,9 @@ export async function GET(
       'Content-Type': file.mimeType || 'application/octet-stream',
       'Content-Disposition': `inline; filename="${encodeURIComponent(file.originalFileName)}"`,
       'Content-Length': fileBuffer.byteLength.toString(),
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'private, no-store, max-age=0',
+      'Pragma': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 

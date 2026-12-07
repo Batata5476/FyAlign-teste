@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
         ipAddress,
         userAgent,
         isValid: true,
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 dias (coerente com refreshToken)
       },
     });
 
@@ -126,22 +126,28 @@ export async function POST(req: NextRequest) {
       sessionId: newSession.id,
     });
 
-    const response = NextResponse.json({
-      success: true,
-      message: `Contexto alterado com sucesso para ${targetMembership.organization.tradeName} (${targetMembership.role}).`,
-      activeMembership: {
-        id: targetMembership.id,
-        role: targetMembership.role,
-        croStatus: targetMembership.croStatus,
-        permissions: getEffectivePermissions(targetMembership as any),
-        organization: {
-          id: targetMembership.organization.id,
-          tradeName: targetMembership.organization.tradeName,
-          type: targetMembership.organization.type,
+    const response = NextResponse.json(
+      {
+        success: true,
+        message: `Contexto alterado com sucesso para ${targetMembership.organization.tradeName} (${targetMembership.role}).`,
+        activeMembership: {
+          id: targetMembership.id,
+          role: targetMembership.role,
+          croStatus: targetMembership.croStatus,
+          permissions: getEffectivePermissions(targetMembership as any),
+          organization: {
+            id: targetMembership.organization.id,
+            tradeName: targetMembership.organization.tradeName,
+            type: targetMembership.organization.type,
+          },
         },
       },
-      accessToken,
-    });
+      {
+        headers: {
+          'Cache-Control': 'private, no-store, max-age=0',
+        },
+      }
+    );
 
     response.cookies.set('fyalign_access_token', accessToken, {
       httpOnly: true,

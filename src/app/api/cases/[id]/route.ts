@@ -84,10 +84,13 @@ export async function GET(
 
   const userCtx = { role: auth.user.role, permissions: auth.user.permissions };
   const canReadPatient = hasPermission(userCtx, 'PATIENT_READ');
+  const canReadContract = hasPermission(userCtx, 'CONTRACT_READ');
   const canReadClinical =
     hasPermission(userCtx, 'FILE_READ') || hasPermission(userCtx, 'CASE_UPDATE');
   const canReadFiles = hasPermission(userCtx, 'FILE_READ');
   const canReadSetup = hasPermission(userCtx, 'SETUP_READ');
+  const canReadPartnerDetails =
+    canReadPatient || canReadContract || auth.user.role === 'SUPER_ADMIN';
 
   const sanitizedCase = {
     ...clinicalCase,
@@ -102,6 +105,29 @@ export async function GET(
     consents: canReadClinical ? clinicalCase.consents : [],
     files: canReadFiles ? clinicalCase.files : [],
     setups: canReadSetup ? clinicalCase.setups : [],
+    doctor: canReadPartnerDetails
+      ? clinicalCase.doctor
+      : clinicalCase.doctor
+      ? {
+          id: clinicalCase.doctor.id,
+          fullName: clinicalCase.doctor.fullName,
+          email: null,
+          phone: null,
+          professionalIdCro: clinicalCase.doctor.professionalIdCro,
+        }
+      : null,
+    clinic: canReadPartnerDetails
+      ? clinicalCase.clinic
+      : clinicalCase.clinic
+      ? {
+          id: clinicalCase.clinic.id,
+          tradeName: clinicalCase.clinic.tradeName,
+          legalName: null,
+          taxId: null,
+          city: clinicalCase.clinic.city,
+          state: clinicalCase.clinic.state,
+        }
+      : null,
     patient: canReadPatient
       ? {
           ...clinicalCase.patient,
@@ -111,7 +137,7 @@ export async function GET(
       : {
           id: clinicalCase.patient.id,
           patientCode: formatPatientCode(clinicalCase.patient.id),
-          fullName: clinicalCase.patient.fullName,
+          fullName: null,
           birthDate: null,
           gender: null,
           phone: null,

@@ -16,6 +16,19 @@ async function grantDefaultPermissions(membershipId: string, role: UserRole) {
 }
 
 async function main() {
+  // Trava de segurança P0: impede execução destrutiva acidental em produção/Vercel
+  const isProdRuntime =
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL === '1' ||
+    process.env.VERCEL_ENV === 'production';
+
+  if (isProdRuntime && process.env.ALLOW_DESTRUCTIVE_SEED !== 'true') {
+    console.error(
+      '❌ BLOQUEIO DE SEGURANÇA (P0): prisma/seed.ts é destrutivo e NÃO pode ser executado em produção/Vercel. Use `prisma/ensure-admin.ts` para bootstrap idempotente.'
+    );
+    process.exit(1);
+  }
+
   console.log('========================================================================');
   console.log('🧹 SEED LIMPO FYALIGN — RESET TOTAL (APENAS CONTA ADMINISTRADOR)');
   console.log('========================================================================\n');

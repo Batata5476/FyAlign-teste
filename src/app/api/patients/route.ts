@@ -10,6 +10,7 @@ const createPatientSchema = z.object({
   phone: z.string().min(8, 'Telefone de contato é obrigatório'),
   email: z.string().email('E-mail inválido').optional().or(z.literal('')),
   tcleSigned: z.boolean().default(false),
+  clinicId: z.string().uuid().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -81,20 +82,29 @@ export async function POST(req: NextRequest) {
 
   const { user: sessionUser } = auth;
 
-  if (sessionUser.organizationType !== 'CLINIC') {
-    return NextResponse.json(
-      { error: 'Apenas membros de clínica podem cadastrar pacientes.' },
-      { status: 403 }
-    );
-  }
-
   try {
     const body = await req.json();
     const validated = createPatientSchema.parse(body);
 
+    // Membros de clínica sempre cadastram na própria clínica; usuários internos com PATIENT_CREATE podem informar clinicId ou usar sua organização ativa
+    let targetClinicId = sessionUser.organizationId;
+    if (sessionUser.organizationType !== 'CLINIC' && validated.clinicId) {
+      const targetOrg = await prisma.organization.findUnique({
+        where: { id: validated.clinicId },
+        select: { id: true, status: true },
+      });
+      if (!targetOrg || targetOrg.status !== 'ACTIVE') {
+        return NextResponse.json(
+          { error: 'Organização/clínica informada não encontrada ou inativa.' },
+          { status: 404 }
+        );
+      }
+      targetClinicId = targetOrg.id;
+    }
+
     const patient = await prisma.patient.create({
       data: {
-        clinicId: sessionUser.organizationId,
+        clinicId: targetClinicId,
         fullName: validated.fullName,
         birthDate: new Date(validated.birthDate),
         gender: validated.gender,

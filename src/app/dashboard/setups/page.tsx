@@ -155,7 +155,7 @@ export default function SetupsListPage() {
                     </div>
 
                     <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '4px' }}>
-                      {c.patient?.fullName}
+                      {c.patient?.fullName || c.patient?.patientCode || 'Paciente'}
                     </h3>
                     {c.chiefComplaint && (
                       <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{c.chiefComplaint}</p>

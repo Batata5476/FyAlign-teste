@@ -422,14 +422,6 @@ export default function TeamManagementPage() {
               alignItems: 'center',
               gap: '8px',
               padding: '10px 20px',
-              borderRadius: 'var(--radius-md)',
-              background: 'linear-gradient(135deg, var(--cyan-primary), var(--blue-vibrant))',
-              color: '#05101f',
-              fontWeight: 700,
-              fontSize: '0.9rem',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px var(--cyan-glow)',
             }}
           >
             <UserPlus size={18} />
@@ -666,15 +658,15 @@ export default function TeamManagementPage() {
                                 member.croStatus === 'VERIFIED'
                                   ? '#10b981'
                                   : member.croStatus === 'PENDING'
-                                  ? '#f59e0b'
-                                  : '#ef4444',
+                                    ? '#f59e0b'
+                                    : '#ef4444',
                             }}
                           >
                             ● {member.croStatus === 'VERIFIED'
                               ? 'Habilitado para Aprovação'
                               : member.croStatus === 'PENDING'
-                              ? 'Em Análise de Habilitação'
-                              : 'Documentação Rejeitada'}
+                                ? 'Em Análise de Habilitação'
+                                : 'Documentação Rejeitada'}
                           </span>
                         </div>
                       ) : (
@@ -856,21 +848,21 @@ export default function TeamManagementPage() {
                             inv.emailDeliveryStatus === 'SENT'
                               ? 'rgba(16, 185, 129, 0.15)'
                               : inv.emailDeliveryStatus === 'UNCONFIGURED'
-                              ? 'rgba(245, 158, 11, 0.15)'
-                              : 'rgba(239, 68, 68, 0.15)',
+                                ? 'rgba(245, 158, 11, 0.15)'
+                                : 'rgba(239, 68, 68, 0.15)',
                           color:
                             inv.emailDeliveryStatus === 'SENT'
                               ? '#10b981'
                               : inv.emailDeliveryStatus === 'UNCONFIGURED'
-                              ? '#f59e0b'
-                              : '#ef4444',
+                                ? '#f59e0b'
+                                : '#ef4444',
                         }}
                       >
                         {inv.emailDeliveryStatus === 'SENT'
                           ? 'E-MAIL ENVIADO'
                           : inv.emailDeliveryStatus === 'UNCONFIGURED'
-                          ? 'AGUARDANDO SMTP (.ENV)'
-                          : 'FALHA NO ENVIO'}
+                            ? 'AGUARDANDO SMTP (.ENV)'
+                            : 'FALHA NO ENVIO'}
                       </span>
                     </td>
                     <td style={{ padding: '14px 20px' }}>
@@ -884,23 +876,23 @@ export default function TeamManagementPage() {
                             inv.status === 'PENDING'
                               ? 'rgba(245, 158, 11, 0.15)'
                               : inv.status === 'ACCEPTED'
-                              ? 'rgba(16, 185, 129, 0.15)'
-                              : 'rgba(239, 68, 68, 0.15)',
+                                ? 'rgba(16, 185, 129, 0.15)'
+                                : 'rgba(239, 68, 68, 0.15)',
                           color:
                             inv.status === 'PENDING'
                               ? '#f59e0b'
                               : inv.status === 'ACCEPTED'
-                              ? '#10b981'
-                              : '#ef4444',
+                                ? '#10b981'
+                                : '#ef4444',
                         }}
                       >
                         {inv.status === 'PENDING'
                           ? 'AGUARDANDO 1º ACESSO'
                           : inv.status === 'ACCEPTED'
-                          ? 'SENHA REDEFINIDA'
-                          : inv.status === 'REVOKED'
-                          ? 'REVOGADO'
-                          : 'EXPIRADO'}
+                            ? 'SENHA REDEFINIDA'
+                            : inv.status === 'REVOKED'
+                              ? 'REVOGADO'
+                              : 'EXPIRADO'}
                       </span>
                     </td>
                     <td style={{ padding: '14px 20px', textAlign: 'right' }}>

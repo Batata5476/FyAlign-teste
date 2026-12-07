@@ -28,8 +28,20 @@ export async function PATCH(
     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
   }
 
-  // Apenas equipe do laboratório com permissão operacional/triagem ativa pode atualizar a esteira fabril
+  if (sessionUser.mustChangePassword) {
+    return NextResponse.json(
+      {
+        error:
+          'Redefinição de senha obrigatória: defina sua senha pessoal definitiva antes de acessar os recursos da plataforma.',
+        code: 'PASSWORD_CHANGE_REQUIRED',
+      },
+      { status: 403 }
+    );
+  }
+
+  // Apenas equipe interna do laboratório com permissão operacional/triagem ativa pode atualizar a esteira fabril
   const canUpdatePipeline =
+    sessionUser.organizationType === 'FYALIGN' &&
     isFyAlignInternal(sessionUser.role) &&
     (hasPermission(sessionUser, 'PRODUCTION_UPDATE') ||
       hasPermission(sessionUser, 'TRIAGE_CASE') ||

@@ -113,17 +113,25 @@ export async function getCurrentUser(req?: any): Promise<AuthUserContext | null>
     return null;
   }
 
-  // 2. Valida Sessão Ativa (se sessionId estiver disponível)
+  // 2. Valida Sessão Ativa (sessão inexistente, revogada, expirada ou de outro usuário -> REJEITAR)
   const targetSessionId = payload?.sessionId || fallbackSessionId;
   if (targetSessionId) {
     const session = await prisma.session.findUnique({
       where: { id: targetSessionId },
     });
 
-    if (session && (!session.isValid || session.expiresAt < new Date())) {
-      // Sessão foi revogada administrativamente ou expirou
+    if (
+      !session ||
+      session.userId !== user.id ||
+      !session.isValid ||
+      session.expiresAt < new Date()
+    ) {
+      // Sessão inexistente no banco, revogada administrativamente ou expirada
       return null;
     }
+  } else if (!payload) {
+    // Refresh token sem sessionId vinculada nunca é aceito
+    return null;
   }
 
   // 3. Busca Vínculos Ativos do Usuário

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/lib/auth/session';
+import { authorize } from '@/lib/auth/guard';
 
 const createRefinementSchema = z.object({
   refinementReason: z.string().min(5, {
@@ -14,19 +14,20 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const sessionUser = await getCurrentUser();
-  if (!sessionUser) {
-    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
-  }
-
-  if (sessionUser.role !== 'DOCTOR' && sessionUser.role !== 'SUPER_ADMIN') {
-    return NextResponse.json(
-      { error: 'Apenas Cirurgiões-Dentistas podem solicitar refinamento ortodôntico (RN-02).' },
-      { status: 403 }
-    );
-  }
-
   const caseId = params.id;
+
+  const auth = await authorize(req, {
+    permission: 'REFINEMENT_REQUEST',
+    resource: { type: 'CASE', id: caseId },
+    requireCroVerified: true,
+  });
+
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  const sessionUser = auth.user;
+
   const parentCase = await prisma.case.findUnique({
     where: { id: caseId },
     include: {
@@ -37,10 +38,6 @@ export async function POST(
 
   if (!parentCase) {
     return NextResponse.json({ error: 'Caso original não encontrado' }, { status: 404 });
-  }
-
-  if (sessionUser.role === 'DOCTOR' && parentCase.clinicId !== sessionUser.clinicId) {
-    return NextResponse.json({ error: 'Acesso negado a este caso clínico' }, { status: 403 });
   }
 
   try {

@@ -77,7 +77,7 @@ export async function GET(
       : {
           id: clinicalCase.patient.id,
           patientCode: formatPatientCode(clinicalCase.patient.id),
-          fullName: clinicalCase.patient.fullName,
+          fullName: null,
           birthDate: null,
           gender: null,
           phone: null,

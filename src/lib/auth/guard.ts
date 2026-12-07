@@ -83,7 +83,8 @@ export async function authorize(
     };
   }
 
-  // Regra Especial de Habilitação Profissional (CRO)
+  // Regra Especial de Habilitação Profissional (CRO - RN-02):
+  // Qualquer usuário (inclusive SUPER_ADMIN) sem CRO verificado não pode assinar prescrição, submeter caso ou aprovar setup clinicamente.
   const mustCheckCro =
     options.permission === 'SETUP_APPROVE' ||
     options.permission === 'APPROVE_SETUP_3D' ||
@@ -91,20 +92,18 @@ export async function authorize(
     options.permission === 'SIGN_PRESCRIPTION' ||
     options.requireCroVerified;
 
-  if (mustCheckCro && user.role === ROLES.DOCTOR) {
-    if (user.croStatus !== 'VERIFIED') {
-      return {
-        authorized: false,
-        response: NextResponse.json(
-          {
-            error:
-              'Aprovação clínica bloqueada: o registro no Conselho Regional de Odontologia (CRO) está pendente de validação ou inválido (RN-02).',
-            code: 'CRO_NOT_VERIFIED',
-          },
-          { status: 403 }
-        ),
-      };
-    }
+  if (mustCheckCro && user.croStatus !== 'VERIFIED') {
+    return {
+      authorized: false,
+      response: NextResponse.json(
+        {
+          error:
+            'Ação clínica bloqueada: é obrigatório possuir registro no Conselho Regional de Odontologia (CRO) verificado para assinar prescrições ou aprovar setups (RN-02).',
+          code: 'CRO_NOT_VERIFIED',
+        },
+        { status: 403 }
+      ),
+    };
   }
 
   // 4 e 5. Validação de Escopo e Proteção Cross-Tenant / IDOR

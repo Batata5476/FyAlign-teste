@@ -18,6 +18,17 @@ export async function GET(
     );
   }
 
+  if (user.mustChangePassword) {
+    return NextResponse.json(
+      {
+        error:
+          'Redefinição de senha obrigatória: defina sua senha pessoal definitiva antes de acessar os recursos da plataforma.',
+        code: 'PASSWORD_CHANGE_REQUIRED',
+      },
+      { status: 403 }
+    );
+  }
+
   const ctx = { role: user.role, permissions: user.permissions };
   const canReadCase = hasPermission(ctx, 'CASE_READ');
   const canReadContract = hasPermission(ctx, 'CONTRACT_READ');

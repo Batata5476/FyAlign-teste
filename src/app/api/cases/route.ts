@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
       : {
           id: c.patient.id,
           patientCode: formatPatientCode(c.patient.id),
-          fullName: c.patient.fullName,
+          fullName: null,
           birthDate: null,
           gender: null,
           piiMinimized: true,
@@ -114,51 +114,70 @@ export async function POST(req: NextRequest) {
 
   const { user: sessionUser } = auth;
 
-  if (sessionUser.organizationType !== 'CLINIC') {
-    return NextResponse.json(
-      { error: 'Apenas membros de clínica podem criar casos clínicos.' },
-      { status: 403 }
-    );
-  }
-
   try {
     const body = await req.json();
     const validated = createCaseSchema.parse(body);
 
-    // Valida se o paciente pertence à clínica do usuário autenticado
+    // Valida se o paciente existe (e pertence à clínica quando o usuário for de clínica)
     const patient = await prisma.patient.findUnique({
       where: { id: validated.patientId },
     });
 
-    if (!patient || patient.clinicId !== sessionUser.organizationId) {
+    if (
+      !patient ||
+      (sessionUser.organizationType === 'CLINIC' &&
+        patient.clinicId !== sessionUser.organizationId)
+    ) {
       return NextResponse.json(
         { error: 'Paciente não encontrado para a sua clínica.' },
         { status: 404 }
       );
     }
 
-    // Gera código sequencial amigável do caso (ex: FY-2026-003)
-    const count = await prisma.case.count();
-    const caseCode = `FY-2026-${String(count + 1).padStart(3, '0')}`;
+    // Gera código sequencial resistente a condição de corrida (retry em caso de colisão P2002)
+    const year = new Date().getFullYear();
+    const prefix = `FY-${year}-`;
+    let newCase: any = null;
+    let caseCode = '';
 
-    const newCase = await prisma.case.create({
-      data: {
-        caseCode,
-        patientId: validated.patientId,
-        doctorId: sessionUser.userId,
-        doctorMembershipId: sessionUser.activeMembershipId,
-        clinicId: sessionUser.organizationId,
-        status: 'DRAFT',
-        treatedArches: validated.treatedArches,
-        chiefComplaint: validated.chiefComplaint,
-        angleClass: validated.angleClass,
-        restrictedTeethFdi: JSON.stringify(validated.restrictedTeethFdi),
-        doctorNotes: validated.doctorNotes,
-      },
-      include: {
-        patient: true,
-      },
-    });
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const latest = await prisma.case.findFirst({
+        where: { caseCode: { startsWith: prefix } },
+        orderBy: { caseCode: 'desc' },
+        select: { caseCode: true },
+      });
+
+      const lastSeqMatch = latest?.caseCode?.match(/^FY-\d{4}-(\d+)/);
+      const nextSeq = (lastSeqMatch ? parseInt(lastSeqMatch[1], 10) : 0) + 1 + attempt;
+      caseCode = `${prefix}${String(nextSeq).padStart(3, '0')}`;
+
+      try {
+        newCase = await prisma.case.create({
+          data: {
+            caseCode,
+            patientId: validated.patientId,
+            doctorId: sessionUser.userId,
+            doctorMembershipId: sessionUser.activeMembershipId,
+            clinicId: patient.clinicId,
+            status: 'DRAFT',
+            treatedArches: validated.treatedArches,
+            chiefComplaint: validated.chiefComplaint,
+            angleClass: validated.angleClass,
+            restrictedTeethFdi: JSON.stringify(validated.restrictedTeethFdi),
+            doctorNotes: validated.doctorNotes,
+          },
+          include: {
+            patient: true,
+          },
+        });
+        break;
+      } catch (createErr: any) {
+        if (createErr?.code === 'P2002' && attempt < 5) {
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     // Registra log de auditoria
     await prisma.auditLog.create({

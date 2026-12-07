@@ -43,6 +43,12 @@ export async function GET(req: NextRequest) {
   if (!sessionUser) {
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   }
+  if (sessionUser.mustChangePassword) {
+    return NextResponse.json(
+      { error: 'Redefinição de senha obrigatória.', code: 'PASSWORD_CHANGE_REQUIRED' },
+      { status: 403 }
+    );
+  }
 
   const userCtx = { role: sessionUser.role, permissions: sessionUser.permissions };
   const { searchParams } = new URL(req.url);
@@ -112,6 +118,12 @@ export async function POST(req: NextRequest) {
   const sessionUser = await getCurrentUser(req);
   if (!sessionUser) {
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  }
+  if (sessionUser.mustChangePassword) {
+    return NextResponse.json(
+      { error: 'Redefinição de senha obrigatória.', code: 'PASSWORD_CHANGE_REQUIRED' },
+      { status: 403 }
+    );
   }
 
   const userCtx = { role: sessionUser.role, permissions: sessionUser.permissions };

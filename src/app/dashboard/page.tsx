@@ -170,69 +170,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      {/* Banner Institucional de Conformidade e Governança */}
-      <div
-        className="glass-panel"
-        style={{
-          padding: '16px 22px',
-          marginBottom: '26px',
-          borderLeft: '4px solid var(--cyan-primary)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '14px',
-          background: 'rgba(0, 210, 211, 0.05)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '10px',
-              background: 'rgba(0, 210, 211, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <ShieldCheck size={22} color="var(--cyan-primary)" />
-          </div>
-          <div>
-            <h4 style={{ fontSize: '0.96rem', color: 'var(--text-main)', marginBottom: '2px' }}>
-              Portal FyAlign B2B — Ciclo Integrado de Tratamentos, Solicitações e Contratos
-            </h4>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Governança granular por vínculo, minimização de dados sensíveis (LGPD) e rastreabilidade operacional completa.
-            </p>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {can('CONTRACT_READ') && (
-            <button
-              onClick={() => router.push('/dashboard/contracts')}
-              className="btn-secondary"
-              style={{ fontSize: '0.82rem', padding: '8px 14px' }}
-            >
-              Contratos Comerciais
-            </button>
-          )}
-          {can('AUDIT_READ') && (
-            <button
-              onClick={() => router.push('/dashboard/audit')}
-              className="btn-secondary"
-              style={{ fontSize: '0.82rem', padding: '8px 14px' }}
-            >
-              Trilha de Auditoria
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Header com Boas-Vindas e Ação Principal */}
+      {/* Header Principal */}
       <div
         style={{
           display: 'flex',
@@ -244,11 +182,11 @@ export default function DashboardPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.9rem', fontWeight: 700, marginBottom: '6px' }}>
-            Painel de Tratamentos Ortodônticos
+          <h1 style={{ fontSize: '1.85rem', fontWeight: 700, marginBottom: '4px' }}>
+            Painel de Tratamentos
           </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Acompanhe solicitações (Pedido Inicial, Segunda Leva e Refinamentos), prazos e Ficha 360° dos pacientes.
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Acompanhe seus tratamentos ortodônticos, prazos e fichas dos pacientes.
           </p>
         </div>
 
@@ -534,7 +472,7 @@ export default function DashboardPage() {
                       </td>
                       <td>
                         <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                          {c.patient?.fullName}
+                          {c.patient?.fullName || c.patient?.patientCode || 'Paciente'}
                         </div>
                         {c.chiefComplaint && (
                           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>

@@ -50,11 +50,12 @@ export async function PUT(
       new Set(rawRequestedPermissions.filter((p) => allValidKeys.has(p)))
     );
 
-    // 1. Busca o vínculo alvo
+    // 1. Busca o vínculo alvo com a organização
     const targetMembership = await db.membership.findUnique({
       where: { id: membershipId },
       include: {
         permissions: true,
+        organization: { select: { id: true, type: true } },
         user: { select: { id: true, fullName: true, email: true } },
       },
     });
@@ -77,11 +78,13 @@ export async function PUT(
       );
     }
 
-    // 3. Validação contra o Teto do Cargo (ou liberação via Edição Livre confirmada)
+    // 3. Validação contra o Teto do Cargo (ou liberação via Edição Livre com governança forte)
     const validation = validatePermissionsAgainstCeiling(
       targetMembership.role,
       requestedPermissions
     );
+
+    const isOverrideRequested = !validation.valid && Boolean(allowFreeOverride);
 
     if (!validation.valid && !allowFreeOverride) {
       return NextResponse.json(
@@ -95,10 +98,43 @@ export async function PUT(
       );
     }
 
-    const persistedPermissions =
-      !validation.valid && allowFreeOverride
-        ? [...requestedPermissions, FREE_PERMISSION_OVERRIDE_MARKER]
-        : requestedPermissions;
+    // Governança de Edição Livre: somente SUPER_ADMIN ou CLINIC_ADMIN podem conceder exceção ao teto
+    if (isOverrideRequested && !['SUPER_ADMIN', 'CLINIC_ADMIN'].includes(auth.user.role)) {
+      return NextResponse.json(
+        {
+          error:
+            'Apenas administradores (SUPER_ADMIN ou CLINIC_ADMIN) podem conceder exceções de Edição Livre acima do teto do cargo.',
+          code: 'FORBIDDEN_FREE_OVERRIDE',
+        },
+        { status: 403 }
+      );
+    }
+
+    // Isolamento de Domínio Inquebrável: mesmo em Edição Livre, clínicas externas NUNCA recebem permissões exclusivas do domínio interno FyAlign
+    const CLINIC_ROLES = new Set<string>(['CLINIC_ADMIN', 'DOCTOR', 'CLINIC_ASSISTANT']);
+    const isFyAlignInternalOnlyPermission = (perm: string): boolean => {
+      const eligibleRoles = (PERMISSIONS as Record<string, readonly string[]>)[perm] || [];
+      return !eligibleRoles.some((r) => CLINIC_ROLES.has(r));
+    };
+
+    if (targetMembership.organization?.type === 'CLINIC') {
+      const forbiddenDomainPerms = requestedPermissions.filter(isFyAlignInternalOnlyPermission);
+      if (forbiddenDomainPerms.length > 0) {
+        return NextResponse.json(
+          {
+            error: `Violação de isolamento de domínio: membros de clínica não podem receber permissões exclusivas do laboratório matriz (${forbiddenDomainPerms.join(
+              ', '
+            )}).`,
+            code: 'FORBIDDEN_CROSS_DOMAIN_PERMISSION',
+          },
+          { status: 403 }
+        );
+      }
+    }
+
+    const persistedPermissions = isOverrideRequested
+      ? [...requestedPermissions, FREE_PERMISSION_OVERRIDE_MARKER]
+      : requestedPermissions;
 
     // 4. Prevenção de Auto-Lockout: se for o próprio usuário ativo, não pode remover TEAM_MANAGE
     if (
@@ -138,12 +174,18 @@ export async function PUT(
         userId: auth.user.userId,
         organizationId: auth.user.organizationId,
         membershipId: targetMembership.id,
-        action: 'MEMBER_PERMISSIONS_UPDATED',
+        action: isOverrideRequested
+          ? 'MEMBER_PERMISSIONS_FREE_OVERRIDE'
+          : 'MEMBER_PERMISSIONS_UPDATED',
         entityAffected: 'Membership',
         payloadDiff: JSON.stringify({
           targetUserId: targetMembership.userId,
           targetUserName: targetMembership.user.fullName,
           targetRole: targetMembership.role,
+          grantedByUserId: auth.user.userId,
+          grantedByRole: auth.user.role,
+          freeOverrideUsed: isOverrideRequested,
+          outOfCeilingPermissions: isOverrideRequested ? validation.invalidPermissions : [],
           previousPermissions,
           newPermissions: requestedPermissions,
         }),

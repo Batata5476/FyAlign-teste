@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { FyAlignArc } from '@/components/visual/FyAlignArc';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useTheme } from '@/lib/theme/ThemeContext';
 import { OrganizationSwitcher } from '@/components/auth/OrganizationSwitcher';
 import { Permission, userHasPermission } from '@/lib/auth/rbac';
@@ -758,14 +759,12 @@ export default function DashboardLayout({
                     >
                       Senha Temporária (Recebida por E-mail)
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={firstAccessCurrentPassword}
                       onChange={(e) => setFirstAccessCurrentPassword(e.target.value)}
                       placeholder="Digite a senha temporária do convite"
-                      className="form-input"
-                      style={{ width: '100%' }}
+                      autoComplete="current-password"
                     />
                   </div>
 
@@ -781,14 +780,12 @@ export default function DashboardLayout({
                     >
                       Nova Senha Definitiva (mín. 8 caracteres, maiúscula, minúscula e número)
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={firstAccessNewPassword}
                       onChange={(e) => setFirstAccessNewPassword(e.target.value)}
                       placeholder="Crie sua senha pessoal"
-                      className="form-input"
-                      style={{ width: '100%' }}
+                      autoComplete="new-password"
                     />
                   </div>
 
@@ -804,14 +801,12 @@ export default function DashboardLayout({
                     >
                       Confirmar Nova Senha
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       value={firstAccessConfirmPassword}
                       onChange={(e) => setFirstAccessConfirmPassword(e.target.value)}
                       placeholder="Repita a nova senha"
-                      className="form-input"
-                      style={{ width: '100%' }}
+                      autoComplete="new-password"
                     />
                   </div>
 
