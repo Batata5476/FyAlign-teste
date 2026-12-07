@@ -4,9 +4,60 @@ import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
+function isRealPostgresUrl(raw?: string): boolean {
+  const trimmed = (raw || '').trim();
+  if (!trimmed.startsWith('postgresql://') && !trimmed.startsWith('postgres://')) {
+    return false;
+  }
+  const isLocalPlaceholder = /@(localhost|127\.0\.0\.1)(:\d+)?\//i.test(trimmed);
+  if (isLocalPlaceholder && !process.env.VERCEL && process.env.USE_POSTGRES_SCHEMA !== 'true') {
+    return false;
+  }
+  return true;
+}
+
+function resolvePostgresRuntimeUrl(): string | undefined {
+  const candidates = [
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+  ];
+  for (const raw of candidates) {
+    if (isRealPostgresUrl(raw)) {
+      return raw!.trim();
+    }
+  }
+  return undefined;
+}
+
+function isGeneratedClientPostgres(): boolean {
+  try {
+    const generatedSchemaPath = path.join(
+      process.cwd(),
+      'node_modules',
+      '.prisma',
+      'client',
+      'schema.prisma'
+    );
+    if (fs.existsSync(generatedSchemaPath)) {
+      const content = fs.readFileSync(generatedSchemaPath, 'utf8');
+      return /provider\s*=\s*"postgresql"/.test(content);
+    }
+  } catch {
+    // fallback abaixo
+  }
+  return Boolean(resolvePostgresRuntimeUrl());
+}
+
 function resolvePrismaDatasourceUrl(): string | undefined {
-  // Em ambiente serverless Vercel com SQLite embarcado, o diretório /var/task é somente leitura.
-  // Copiamos o banco pré-populado (prisma/dev.db) para /tmp/dev.db (gravável) no cold start.
+  // 1. Prioridade absoluta quando o Prisma Client foi gerado para PostgreSQL (Supabase / Cloud)
+  if (isGeneratedClientPostgres()) {
+    const pgUrl = resolvePostgresRuntimeUrl();
+    if (pgUrl) return pgUrl;
+  }
+
+  // 2. Fallback apenas se rodando na Vercel com SQLite embarcado (sem PostgreSQL)
   if (process.env.VERCEL) {
     try {
       const tmpDbPath = '/tmp/dev.db';

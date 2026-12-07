@@ -172,8 +172,9 @@ export function StepPatient({
       setErrorMsg('Selecione o sexo do paciente.');
       return;
     }
-    if (!newPatient.phone || newPatient.phone.trim().length < 8) {
-      setErrorMsg('Informe um telefone de contato válido com DDD.');
+    const phoneDigits = (newPatient.phone || '').replace(/\D/g, '');
+    if (phoneDigits.length < 10) {
+      setErrorMsg('Informe um telefone de contato válido com DDD (10 ou 11 dígitos).');
       return;
     }
 
@@ -740,7 +741,7 @@ export function StepPatient({
                     maxLength={15}
                     required
                     placeholder="(XX) XXXXX-XXXX"
-                    value={newPatient.phone}
+                    value={formatBrazilPhone(newPatient.phone)}
                     onChange={(e) =>
                       setNewPatient({
                         ...newPatient,

@@ -6,9 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/auth/guard';
 import { hasPermission } from '@/lib/auth/rbac';
 import { formatPatientCode } from '@/lib/patient360/overview-aggregator';
-import { s3Client } from '@/lib/storage/s3';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
-import { env } from '@/lib/env';
+import { uploadBufferToStorage } from '@/lib/storage/s3';
 import { validate3DMeshBuffer } from '@/lib/storage/validator';
 import { parseStageFileName, analyzeStageFiles } from '@/lib/three/stageParser';
 
@@ -231,29 +229,7 @@ export async function POST(
         }
 
         const anonymizedKey = `clinics/${clinicalCase.clinicId}/cases/${caseId}/setups/v${nextVersion}/stage_${parsed.stageNumber}_${parsed.arch.toLowerCase()}_${crypto.randomUUID()}${parsed.extension}`;
-        const localPath = path.join(process.cwd(), 'storage-vault', anonymizedKey);
-        const dir = path.dirname(localPath);
-
-        if (!fs.existsSync(dir)) {
-          fs.mkdirSync(dir, { recursive: true });
-        }
-        fs.writeFileSync(localPath, buffer);
-
-        // Upload opcional para S3 em produção
-        if (s3Client) {
-          try {
-            await s3Client.send(
-              new PutObjectCommand({
-                Bucket: env.AWS_S3_BUCKET_NAME,
-                Key: anonymizedKey,
-                Body: buffer,
-                ContentType: 'application/sla',
-              })
-            );
-          } catch (s3Err) {
-            console.error('Falha no upload para S3 da malha do estágio:', s3Err);
-          }
-        }
+        await uploadBufferToStorage(anonymizedKey, buffer, 'application/sla');
 
         if (!stagesMap.has(parsed.stageNumber)) {
           stagesMap.set(parsed.stageNumber, {});

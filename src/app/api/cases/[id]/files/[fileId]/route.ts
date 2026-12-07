@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/auth/guard';
 import fs from 'fs';
-import { s3Client, resolveLocalStorageFilePath } from '@/lib/storage/s3';
-import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { env } from '@/lib/env';
+import { generateDownloadUrl, resolveLocalStorageFilePath } from '@/lib/storage/s3';
 
 /**
  * Endpoint para download e visualização de arquivos do caso (STL, PLY, OBJ, Fotos)
- * Protegido com FILE_DOWNLOAD e isolamento estrito contra Cross-Tenant IDOR.
+ * Protegido com FILE_DOWNLOAD, isolamento anti-IDOR e Cache-Control estritamente privado.
  */
 export async function GET(
   req: NextRequest,
@@ -17,7 +13,6 @@ export async function GET(
 ) {
   const { id: caseId, fileId } = params;
 
-  // 1. Guard de Autorização: Valida FILE_DOWNLOAD e escopo do arquivo (Cross-Tenant IDOR)
   const auth = await authorize(req, {
     permission: 'FILE_DOWNLOAD',
     resource: { type: 'FILE', id: fileId },
@@ -36,25 +31,20 @@ export async function GET(
     );
   }
 
-  // Se AWS S3 estiver configurado em produção
-  if (s3Client) {
-    try {
-      const command = new GetObjectCommand({
-        Bucket: env.AWS_S3_BUCKET_NAME,
-        Key: file.storageKey,
-        ResponseCacheControl: 'private, no-store, max-age=0',
-      });
-      const presignedDownloadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
-      const redirectRes = NextResponse.redirect(presignedDownloadUrl);
+  // 1. Storage Cloud (AWS S3 / R2 ou Supabase Storage): URL assinada privada de curta duração
+  try {
+    const cloudUrl = await generateDownloadUrl(file.storageKey, 300);
+    if (cloudUrl) {
+      const redirectRes = NextResponse.redirect(cloudUrl);
       redirectRes.headers.set('Cache-Control', 'private, no-store, max-age=0');
       redirectRes.headers.set('Pragma', 'no-cache');
       return redirectRes;
-    } catch (s3Error) {
-      console.error('Erro ao gerar URL S3 de download:', s3Error);
     }
+  } catch (cloudErr) {
+    console.error('Erro ao gerar URL assinada de download:', cloudErr);
   }
 
-  // Fallback para storage-vault local (Dev Mode / Serverless /tmp)
+  // 2. Fallback para storage-vault local (Dev Mode)
   const localFilePath = resolveLocalStorageFilePath(file.storageKey);
   if (!fs.existsSync(localFilePath)) {
     return NextResponse.json(
@@ -64,7 +54,7 @@ export async function GET(
   }
 
   const fileBuffer = fs.readFileSync(localFilePath);
-  const response = new NextResponse(fileBuffer, {
+  return new NextResponse(fileBuffer, {
     status: 200,
     headers: {
       'Content-Type': file.mimeType || 'application/octet-stream',
@@ -75,6 +65,4 @@ export async function GET(
       'X-Content-Type-Options': 'nosniff',
     },
   });
-
-  return response;
 }

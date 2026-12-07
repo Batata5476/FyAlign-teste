@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import fs from 'fs';
 import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/auth/guard';
 import { SLOTS_METADATA } from '@/lib/storage/validator';
 import {
   verifyStoredObjectIntegrity,
-  resolveLocalStorageFilePath,
-  s3Client,
+  deleteStoredObject,
 } from '@/lib/storage/s3';
-import { DeleteObjectCommand } from '@aws-sdk/client-s3';
-import { env } from '@/lib/env';
 
 const confirmSchema = z.object({
   etag: z.string().optional(),
@@ -187,21 +183,9 @@ export async function DELETE(
     where: { id: fileId },
   });
 
-  // 2. Limpeza física best-effort do objeto armazenado
+  // 2. Limpeza física best-effort do objeto armazenado (S3, Supabase Storage ou local)
   try {
-    if (s3Client) {
-      await s3Client.send(
-        new DeleteObjectCommand({
-          Bucket: env.AWS_S3_BUCKET_NAME,
-          Key: file.storageKey,
-        })
-      );
-    } else {
-      const localPath = resolveLocalStorageFilePath(file.storageKey);
-      if (fs.existsSync(localPath)) {
-        fs.unlinkSync(localPath);
-      }
-    }
+    await deleteStoredObject(file.storageKey);
   } catch (cleanupErr) {
     console.warn('[confirm/DELETE] Falha ao remover arquivo físico do storage:', cleanupErr);
   }

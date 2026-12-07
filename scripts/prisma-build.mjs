@@ -2,14 +2,16 @@
 /**
  * FyAlign — Script Seguro de Geração Prisma & Sincronização de Schema por Ambiente.
  *
- * Regras de Produção (P0):
- * 1. Seleciona automaticamente o schema correto com base em DATABASE_URL:
+ * Regras de Produção (P0) + Compatibilidade Supabase/Vercel:
+ * 1. Detecta PostgreSQL automaticamente a partir das variáveis injetadas pela Vercel/Supabase:
+ *    - POSTGRES_PRISMA_URL (pooled runtime)
+ *    - POSTGRES_URL_NON_POOLING / DIRECT_URL (conexão direta para DDL / db push / migrate)
+ *    - DATABASE_URL / POSTGRES_URL
+ * 2. Seleciona automaticamente o schema correto:
  *    - postgresql:// ou postgres:// -> prisma/schema.postgresql.prisma
  *    - file: (SQLite local)         -> prisma/schema.prisma
- * 2. NUNCA executa seed destrutivo (deleteMany) durante build/deploy.
- * 3. NUNCA usa --accept-data-loss.
- * 4. Em produção PostgreSQL, prioriza `prisma migrate deploy` se houver diretório prisma/migrations;
- *    caso contrário executa `prisma db push` em modo estritamente não-destrutivo.
+ * 3. NUNCA executa seed destrutivo (deleteMany) durante build/deploy.
+ * 4. NUNCA usa --accept-data-loss.
  * 5. Executa apenas o bootstrap idempotente `prisma/ensure-admin.ts` (sem apagar dados existentes).
  */
 
@@ -21,33 +23,61 @@ const args = new Set(process.argv.slice(2));
 const generateOnly = args.has('--generate-only');
 const skipDbSync = process.env.SKIP_DB_SYNC === 'true';
 
-// Lê DATABASE_URL do ambiente (Vercel/OS tem prioridade) ou fallback para .env local
-function resolveDatabaseUrl() {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL.trim();
+function readEnvFileVar(name) {
   const envFile = path.join(process.cwd(), '.env');
-  if (fs.existsSync(envFile)) {
-    const content = fs.readFileSync(envFile, 'utf8');
-    const match = content.match(/^\s*DATABASE_URL\s*=\s*["']?([^"'\r\n]+)["']?/m);
-    if (match?.[1]) return match[1].trim();
-  }
-  return '';
+  if (!fs.existsSync(envFile)) return '';
+  const content = fs.readFileSync(envFile, 'utf8');
+  const regex = new RegExp(`^\\s*${name}\\s*=\\s*["']?([^"'\\r\\n]+)["']?`, 'm');
+  const match = content.match(regex);
+  return match?.[1]?.trim() || '';
 }
 
-const databaseUrl = resolveDatabaseUrl();
-const isPostgres =
-  databaseUrl.startsWith('postgresql://') || databaseUrl.startsWith('postgres://');
+function getVar(name) {
+  return (process.env[name] || readEnvFileVar(name) || '').trim();
+}
+
+function isRealPgUrl(url) {
+  if (!url.startsWith('postgresql://') && !url.startsWith('postgres://')) return false;
+  // Localmente, ignora placeholders antigos de localhost:5432 a menos que USE_POSTGRES_SCHEMA=true ou VERCEL=1
+  const isLocalPlaceholder = /@(localhost|127\.0\.0\.1)(:\d+)?\//i.test(url);
+  if (isLocalPlaceholder && !process.env.VERCEL && process.env.USE_POSTGRES_SCHEMA !== 'true') {
+    return false;
+  }
+  return true;
+}
+
+const rawPrismaUrl = getVar('POSTGRES_PRISMA_URL');
+const rawDatabaseUrl = getVar('DATABASE_URL');
+const rawPostgresUrl = getVar('POSTGRES_URL');
+const rawDirectUrl = getVar('DIRECT_URL') || getVar('POSTGRES_URL_NON_POOLING');
+
+const pooledUrl = [rawPrismaUrl, rawDatabaseUrl, rawPostgresUrl, rawDirectUrl].find(isRealPgUrl) || '';
+const directUrl = [rawDirectUrl, rawDatabaseUrl, rawPostgresUrl, rawPrismaUrl].find(isRealPgUrl) || '';
+const isPostgres = Boolean(pooledUrl);
 
 const schemaPath = isPostgres
   ? 'prisma/schema.postgresql.prisma'
   : 'prisma/schema.prisma';
 
+const childEnv = {
+  ...process.env,
+  ...(isPostgres
+    ? {
+        DATABASE_URL: pooledUrl,
+        DIRECT_URL: directUrl || pooledUrl,
+      }
+    : {}),
+};
+
 function run(cmd) {
   console.log(`[prisma-build] > ${cmd}`);
-  execSync(cmd, { stdio: 'inherit', env: process.env });
+  execSync(cmd, { stdio: 'inherit', env: childEnv });
 }
 
 console.log(
-  `[prisma-build] Ambiente detectado: ${isPostgres ? 'PostgreSQL' : 'SQLite'} (${schemaPath})`
+  `[prisma-build] Ambiente detectado: ${
+    isPostgres ? 'PostgreSQL (Supabase/Cloud)' : 'SQLite (Local)'
+  } (${schemaPath})`
 );
 
 // 1. Sempre gera o Prisma Client para o schema ativo

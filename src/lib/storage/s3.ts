@@ -1,4 +1,10 @@
-import { S3Client, PutObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '@/lib/env';
 import crypto from 'crypto';
@@ -40,9 +46,88 @@ export const s3Client = isRealAwsConfigured
     })
   : null;
 
+// ============================================================================
+// SUPABASE STORAGE NATIVO (Ativado automaticamente na Vercel + Supabase)
+// ============================================================================
+const supabaseBaseUrl = env.SUPABASE_URL ? env.SUPABASE_URL.replace(/\/+$/, '') : '';
+const supabaseServiceKey = env.SUPABASE_SERVICE_ROLE_KEY || '';
+const supabaseBucket = env.SUPABASE_STORAGE_BUCKET || 'fyalign-cases-vault';
+
+export const isSupabaseStorageConfigured = Boolean(
+  !s3Client && supabaseBaseUrl && supabaseServiceKey
+);
+
+let supabaseBucketVerified = false;
+
+function encodeStoragePath(storageKey: string): string {
+  return storageKey
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+}
+
+function supabaseAuthHeaders(extra?: Record<string, string>): Record<string, string> {
+  return {
+    Authorization: `Bearer ${supabaseServiceKey}`,
+    apikey: supabaseServiceKey,
+    ...(extra || {}),
+  };
+}
+
+function resolveSupabaseFullStorageUrl(relativeOrFull: string): string {
+  if (relativeOrFull.startsWith('http://') || relativeOrFull.startsWith('https://')) {
+    return relativeOrFull;
+  }
+  if (relativeOrFull.startsWith('/storage/v1')) {
+    return `${supabaseBaseUrl}${relativeOrFull}`;
+  }
+  return `${supabaseBaseUrl}/storage/v1${
+    relativeOrFull.startsWith('/') ? '' : '/'
+  }${relativeOrFull}`;
+}
+
+async function ensureSupabaseBucket(): Promise<void> {
+  if (!isSupabaseStorageConfigured || supabaseBucketVerified) return;
+
+  const checkRes = await fetch(
+    `${supabaseBaseUrl}/storage/v1/bucket/${encodeURIComponent(supabaseBucket)}`,
+    {
+      method: 'GET',
+      headers: supabaseAuthHeaders(),
+    }
+  );
+
+  if (checkRes.ok) {
+    supabaseBucketVerified = true;
+    return;
+  }
+
+  // Cria o bucket privado automaticamente caso ainda não exista no projeto Supabase
+  const createRes = await fetch(`${supabaseBaseUrl}/storage/v1/bucket`, {
+    method: 'POST',
+    headers: supabaseAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      id: supabaseBucket,
+      name: supabaseBucket,
+      public: false,
+      file_size_limit: 104857600, // 100 MB
+    }),
+  });
+
+  if (createRes.ok || createRes.status === 409) {
+    supabaseBucketVerified = true;
+    return;
+  }
+
+  const errBody = await createRes.text().catch(() => '');
+  throw new Error(
+    `Falha ao preparar bucket privado "${supabaseBucket}" no Supabase Storage (HTTP ${createRes.status}): ${errBody}`
+  );
+}
+
 /**
  * Gera URL pré-assinada para upload direto via HTTP PUT (F2.03)
- * Vincula `maxBytes` na assinatura HMAC local para impedir upload acima do limite do slot.
+ * Prioridade: 1. AWS S3 / R2 -> 2. Supabase Storage -> 3. Fallback Local HMAC
  */
 export async function generateUploadUrl(
   storageKey: string,
@@ -50,6 +135,7 @@ export async function generateUploadUrl(
   expiresInSeconds = 900, // 15 minutos
   maxBytes?: number
 ): Promise<{ uploadUrl: string; storageKey: string; isCloud: boolean }> {
+  // 1. AWS S3 / Cloudflare R2
   if (s3Client) {
     const command = new PutObjectCommand({
       Bucket: env.AWS_S3_BUCKET_NAME,
@@ -65,7 +151,44 @@ export async function generateUploadUrl(
     return { uploadUrl, storageKey, isCloud: true };
   }
 
-  // Fallback Local Seguro (HMAC vinculando key + timestamp + maxBytes)
+  // 2. Supabase Storage (upload direto assinado — evita limite de 4,5 MB da Vercel)
+  if (isSupabaseStorageConfigured) {
+    await ensureSupabaseBucket();
+    const encodedKey = encodeStoragePath(storageKey);
+    const signRes = await fetch(
+      `${supabaseBaseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(
+        supabaseBucket
+      )}/${encodedKey}`,
+      {
+        method: 'POST',
+        headers: supabaseAuthHeaders({
+          'Content-Type': 'application/json',
+          'x-upsert': 'true',
+        }),
+        body: JSON.stringify({}),
+      }
+    );
+
+    if (!signRes.ok) {
+      const errBody = await signRes.text().catch(() => '');
+      throw new Error(
+        `Falha ao gerar Signed Upload URL no Supabase Storage (HTTP ${signRes.status}): ${errBody}`
+      );
+    }
+
+    const signJson = (await signRes.json()) as { url?: string };
+    if (!signJson?.url) {
+      throw new Error('Supabase Storage não retornou URL assinada de upload.');
+    }
+
+    return {
+      uploadUrl: resolveSupabaseFullStorageUrl(signJson.url),
+      storageKey,
+      isCloud: true,
+    };
+  }
+
+  // 3. Fallback Local Seguro (HMAC vinculando key + timestamp + maxBytes)
   const timestamp = Date.now();
   const maxBytesSegment = typeof maxBytes === 'number' && maxBytes > 0 ? `:${maxBytes}` : '';
   const signature = crypto
@@ -83,6 +206,135 @@ export async function generateUploadUrl(
 }
 
 /**
+ * Gera URL assinada de download privado (S3 ou Supabase Storage).
+ * Retorna `null` quando o ambiente está usando armazenamento local.
+ */
+export async function generateDownloadUrl(
+  storageKey: string,
+  expiresInSeconds = 300
+): Promise<string | null> {
+  if (s3Client) {
+    const command = new GetObjectCommand({
+      Bucket: env.AWS_S3_BUCKET_NAME,
+      Key: storageKey,
+      ResponseCacheControl: 'private, no-store, max-age=0',
+    });
+    return getSignedUrl(s3Client, command, { expiresIn: expiresInSeconds });
+  }
+
+  if (isSupabaseStorageConfigured) {
+    const encodedKey = encodeStoragePath(storageKey);
+    const signRes = await fetch(
+      `${supabaseBaseUrl}/storage/v1/object/sign/${encodeURIComponent(
+        supabaseBucket
+      )}/${encodedKey}`,
+      {
+        method: 'POST',
+        headers: supabaseAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ expiresIn: expiresInSeconds }),
+      }
+    );
+
+    if (!signRes.ok) {
+      return null;
+    }
+
+    const signJson = (await signRes.json()) as { signedURL?: string; signedUrl?: string };
+    const signedPath = signJson?.signedURL || signJson?.signedUrl;
+    return signedPath ? resolveSupabaseFullStorageUrl(signedPath) : null;
+  }
+
+  return null;
+}
+
+/**
+ * Envia um Buffer diretamente do servidor para o storage ativo (usado em uploads multi-STL de setups).
+ */
+export async function uploadBufferToStorage(
+  storageKey: string,
+  buffer: Buffer,
+  contentType: string
+): Promise<void> {
+  if (s3Client) {
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: env.AWS_S3_BUCKET_NAME,
+        Key: storageKey,
+        Body: buffer,
+        ContentType: contentType,
+        CacheControl: 'private, no-store, max-age=0',
+      })
+    );
+    return;
+  }
+
+  if (isSupabaseStorageConfigured) {
+    await ensureSupabaseBucket();
+    const encodedKey = encodeStoragePath(storageKey);
+    const res = await fetch(
+      `${supabaseBaseUrl}/storage/v1/object/${encodeURIComponent(supabaseBucket)}/${encodedKey}`,
+      {
+        method: 'POST',
+        headers: supabaseAuthHeaders({
+          'Content-Type': contentType,
+          'x-upsert': 'true',
+          'cache-control': '0',
+        }),
+        body: new Uint8Array(buffer),
+      }
+    );
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      throw new Error(
+        `Falha ao enviar objeto ao Supabase Storage (HTTP ${res.status}): ${errBody}`
+      );
+    }
+    return;
+  }
+
+  // Fallback local gravável (usa /tmp/storage-vault na Vercel ou ./storage-vault localmente)
+  const localPath = path.join(getLocalStorageVaultRoot(), storageKey);
+  const dir = path.dirname(localPath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.writeFileSync(localPath, buffer);
+}
+
+/**
+ * Remove objeto do storage ativo (S3, Supabase Storage ou disco local).
+ */
+export async function deleteStoredObject(storageKey: string): Promise<void> {
+  if (s3Client) {
+    await s3Client.send(
+      new DeleteObjectCommand({
+        Bucket: env.AWS_S3_BUCKET_NAME,
+        Key: storageKey,
+      })
+    );
+    return;
+  }
+
+  if (isSupabaseStorageConfigured) {
+    const encodedKey = encodeStoragePath(storageKey);
+    await fetch(
+      `${supabaseBaseUrl}/storage/v1/object/${encodeURIComponent(supabaseBucket)}/${encodedKey}`,
+      {
+        method: 'DELETE',
+        headers: supabaseAuthHeaders(),
+      }
+    );
+    return;
+  }
+
+  const localPath = resolveLocalStorageFilePath(storageKey);
+  if (fs.existsSync(localPath)) {
+    fs.unlinkSync(localPath);
+  }
+}
+
+/**
  * Valida a assinatura de upload local (HMAC com timingSafeEqual + expiração 15min)
  */
 export function verifyLocalUploadSignature(
@@ -93,7 +345,7 @@ export function verifyLocalUploadSignature(
 ): boolean {
   const timestamp = parseInt(timestampStr, 10);
   if (isNaN(timestamp) || Date.now() - timestamp > 15 * 60 * 1000) {
-    return false; // Expirado após 15 minutos
+    return false;
   }
 
   const maxBytesSegment =
@@ -121,13 +373,14 @@ export interface StoredObjectIntegrity {
 }
 
 /**
- * Verifica no armazenamento real (S3 HeadObject ou Storage Vault local)
- * se o arquivo existe, seu tamanho real em bytes e o hash calculado pelo servidor.
+ * Verifica no armazenamento real (S3 HeadObject, Supabase Storage HEAD/info ou Storage Vault local)
+ * se o arquivo existe, seu tamanho real em bytes e o hash/ETag autoritativo.
  */
 export async function verifyStoredObjectIntegrity(
   storageKey: string,
   maxAllowedBytes: number
 ): Promise<StoredObjectIntegrity> {
+  // 1. AWS S3 / Cloudflare R2
   if (s3Client) {
     try {
       const head = await s3Client.send(
@@ -145,45 +398,57 @@ export async function verifyStoredObjectIntegrity(
         exceedsLimit: actualSizeBytes > maxAllowedBytes,
       };
     } catch {
-      return {
-        exists: false,
-        actualSizeBytes: 0,
-        sha256: null,
-        exceedsLimit: false,
-      };
+      return { exists: false, actualSizeBytes: 0, sha256: null, exceedsLimit: false };
     }
   }
 
+  // 2. Supabase Storage
+  if (isSupabaseStorageConfigured) {
+    try {
+      const encodedKey = encodeStoragePath(storageKey);
+      const headRes = await fetch(
+        `${supabaseBaseUrl}/storage/v1/object/authenticated/${encodeURIComponent(
+          supabaseBucket
+        )}/${encodedKey}`,
+        {
+          method: 'HEAD',
+          headers: supabaseAuthHeaders(),
+        }
+      );
+
+      if (!headRes.ok) {
+        return { exists: false, actualSizeBytes: 0, sha256: null, exceedsLimit: false };
+      }
+
+      const contentLen = Number(headRes.headers.get('content-length') || 0);
+      const etag = headRes.headers.get('etag')?.replace(/"/g, '') || null;
+
+      return {
+        exists: contentLen > 0,
+        actualSizeBytes: contentLen,
+        sha256: etag,
+        exceedsLimit: contentLen > maxAllowedBytes,
+      };
+    } catch {
+      return { exists: false, actualSizeBytes: 0, sha256: null, exceedsLimit: false };
+    }
+  }
+
+  // 3. Storage Vault Local
   const localPath = resolveLocalStorageFilePath(storageKey);
   if (!fs.existsSync(localPath)) {
-    return {
-      exists: false,
-      actualSizeBytes: 0,
-      sha256: null,
-      exceedsLimit: false,
-    };
+    return { exists: false, actualSizeBytes: 0, sha256: null, exceedsLimit: false };
   }
 
   const stat = fs.statSync(localPath);
   if (!stat.isFile() || stat.size <= 0) {
-    return {
-      exists: false,
-      actualSizeBytes: 0,
-      sha256: null,
-      exceedsLimit: false,
-    };
+    return { exists: false, actualSizeBytes: 0, sha256: null, exceedsLimit: false };
   }
 
   if (stat.size > maxAllowedBytes) {
-    return {
-      exists: true,
-      actualSizeBytes: stat.size,
-      sha256: null,
-      exceedsLimit: true,
-    };
+    return { exists: true, actualSizeBytes: stat.size, sha256: null, exceedsLimit: true };
   }
 
-  // Calcula hash SHA-256 autoritativo no servidor (stream para arquivos grandes)
   const sha256 = await new Promise<string>((resolve, reject) => {
     const hash = crypto.createHash('sha256');
     const stream = fs.createReadStream(localPath);

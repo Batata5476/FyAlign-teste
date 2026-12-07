@@ -9,6 +9,9 @@ const envSchema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().default('mock-secret'),
   AWS_S3_BUCKET_NAME: z.string().default('fyalign-cases-vault'),
   AWS_S3_ENDPOINT: z.string().optional(),
+  SUPABASE_URL: z.string().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().default('fyalign-cases-vault'),
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   EMAIL_PROVIDER: z.enum(['auto', 'smtp', 'resend', 'ethereal', 'memory']).default('auto'),
@@ -22,14 +25,23 @@ const envSchema = z.object({
 });
 
 export const env = envSchema.parse({
-  DATABASE_URL: process.env.DATABASE_URL || 'file:./dev.db',
+  DATABASE_URL:
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    'file:./dev.db',
   JWT_SECRET: process.env.JWT_SECRET || 'fyalign-super-secure-production-jwt-secret-key-32chars-min',
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'fyalign-super-secure-refresh-jwt-secret-key-32chars-min',
+  JWT_REFRESH_SECRET:
+    process.env.JWT_REFRESH_SECRET || 'fyalign-super-secure-refresh-jwt-secret-key-32chars-min',
   AWS_REGION: process.env.AWS_REGION || 'us-east-1',
   AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID || 'mock-key',
   AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || 'mock-secret',
   AWS_S3_BUCKET_NAME: process.env.AWS_S3_BUCKET_NAME || 'fyalign-cases-vault',
   AWS_S3_ENDPOINT: process.env.AWS_S3_ENDPOINT || undefined,
+  SUPABASE_URL: (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim() || undefined,
+  SUPABASE_SERVICE_ROLE_KEY: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim() || undefined,
+  SUPABASE_STORAGE_BUCKET: (process.env.SUPABASE_STORAGE_BUCKET || 'fyalign-cases-vault').trim(),
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   NODE_ENV: process.env.NODE_ENV || 'development',
   EMAIL_PROVIDER: (process.env.EMAIL_PROVIDER as any) || 'auto',

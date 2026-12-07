@@ -26,6 +26,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { AppearanceThemeCard } from '@/components/settings/AppearanceThemeCard';
 import { FyAlignArc } from '@/components/visual/FyAlignArc';
 import { PasswordInput } from '@/components/ui/PasswordInput';
+import { formatBrazilPhone } from '@/lib/format/phone';
 
 const ROLE_LABELS: Record<string, string> = {
   CLINIC_ADMIN: 'Administrador da Clínica',
@@ -506,10 +507,12 @@ export default function AccountSettingsPage() {
                 Telefone / WhatsApp Profissional
               </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="tel"
+                maxLength={15}
                 placeholder="(11) 99999-0000"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                value={formatBrazilPhone(phone)}
+                onChange={(e) => setPhone(formatBrazilPhone(e.target.value))}
                 className="form-input"
                 style={{ width: '100%' }}
               />

@@ -1,6 +1,7 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -8,177 +9,58 @@ generator client {
 }
 
 // ============================================================================
-// ENUMS NATIVOS POSTGRESQL
-// ============================================================================
-enum OrganizationType {
-  FYALIGN
-  CLINIC
-}
-
-enum OrganizationStatus {
-  PENDING
-  ACTIVE
-  SUSPENDED
-}
-
-enum UserRole {
-  SUPER_ADMIN
-  PLANNER_3D
-  PRODUCTION_QC
-  FINANCE
-  SUPPORT
-  CLINIC_ADMIN
-  DOCTOR
-  CLINIC_ASSISTANT
-}
-
-enum MembershipStatus {
-  INVITED
-  PENDING_VERIFICATION
-  ACTIVE
-  SUSPENDED
-  DISABLED
-}
-
-enum CROStatus {
-  NOT_REQUIRED
-  PENDING
-  VERIFIED
-  REJECTED
-}
-
-enum InvitationStatus {
-  PENDING
-  ACCEPTED
-  REVOKED
-  EXPIRED
-}
-
-enum AssignmentRole {
-  PLANNER
-  QC
-  SUPPORT
-}
-
-enum AssignmentStatus {
-  ACTIVE
-  COMPLETED
-  REASSIGNED
-}
-
-enum CaseStatus {
-  DRAFT
-  SUBMITTED
-  IN_TRIAGE
-  TRIAGE
-  PENDING_DOCS
-  IN_PLANNING_3D
-  PLANNING
-  CAD_DESIGN
-  SETUP_AVAILABLE
-  WAITING_DOCTOR_APPROVAL
-  PENDING_APPROVAL
-  ADJUSTMENT_REQUESTED
-  REVISION_REQUESTED
-  APPROVED
-  APPROVED_BY_DOCTOR
-  READY_FOR_PRODUCTION
-  IN_PRODUCTION
-  QC
-  QUALITY_CONTROL
-  PARTIALLY_SHIPPED
-  SHIPPED
-  DISPATCHED
-  DELIVERED
-  IN_TREATMENT
-  COMPLETED
-  REFINEMENT_REQUESTED
-  CANCELLED
-}
-
-enum TreatedArches {
-  UPPER
-  LOWER
-  BOTH
-}
-
-enum FileStatus {
-  PENDING
-  UPLOADING
-  UPLOADED
-  VERIFIED
-  ERROR
-}
-
-enum SetupStatus {
-  DRAFT
-  PUBLISHED
-  REJECTED
-  APPROVED
-}
-
-enum PaymentStatus {
-  PENDING
-  PAID
-  BILLED
-  CANCELLED
-}
-
-// ============================================================================
 // 1. ORGANIZAÇÃO (Tenants: Clínicas Parceiras e Laboratório Matriz)
 // ============================================================================
 model Organization {
-  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  type        OrganizationType   @default(CLINIC)
-  tradeName   String             @map("trade_name") @db.VarChar(255)
-  legalName   String             @map("legal_name") @db.VarChar(255)
-  taxId       String             @unique @map("tax_id") @db.VarChar(32)
-  address     String?            @db.VarChar(255)
-  city        String?            @db.VarChar(100)
-  state       String?            @db.VarChar(50)
-  postalCode  String?            @map("postal_code") @db.VarChar(20)
-  phone       String?            @db.VarChar(30)
-  status      OrganizationStatus @default(ACTIVE)
-  createdAt   DateTime           @default(now()) @map("created_at")
-  updatedAt   DateTime           @updatedAt @map("updated_at")
+  id          String       @id @default(uuid())
+  type        String       @default("CLINIC") // FYALIGN, CLINIC
+  tradeName   String
+  legalName   String
+  taxId       String       @unique // CNPJ
+  address     String?
+  city        String?
+  state       String?
+  postalCode  String?
+  phone       String?
+  status      String       @default("ACTIVE") // PENDING, ACTIVE, SUSPENDED
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   memberships Membership[]
   invitations Invitation[]
   patients    Patient[]
   cases       Case[]
   auditLogs   AuditLog[]
-  legacyUsers User[]             @relation("LegacyUserClinic")
+  legacyUsers User[]       @relation("LegacyUserClinic")
   externalLinks ExternalSystemLink[]
-
-  @@map("organizations")
 }
 
 // ============================================================================
-// 2. USUÁRIO (Pessoa Física & Credenciais Centrais)
+// 2. USUÁRIO (Identidade e Credenciais da Pessoa Física)
 // ============================================================================
 model User {
-  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email               String           @unique @db.VarChar(255)
-  passwordHash        String           @map("password_hash") @db.VarChar(255)
-  fullName            String           @map("full_name") @db.VarChar(255)
-  phone               String?          @db.VarChar(30)
-  avatarUrl           String?          @map("avatar_url") @db.VarChar(500)
-  isActive            Boolean          @default(true) @map("is_active")
-  mustChangePassword  Boolean          @default(false) @map("must_change_password")
-  passwordChangedAt   DateTime?        @map("password_changed_at")
-  twoFactorEnabled    Boolean          @default(false) @map("two_factor_enabled")
-  lastLoginAt         DateTime?        @map("last_login_at")
-  createdAt           DateTime         @default(now()) @map("created_at")
-  updatedAt           DateTime         @updatedAt @map("updated_at")
+  id                  String           @id @default(uuid())
+  email               String           @unique
+  passwordHash        String
+  fullName            String
+  phone               String?
+  avatarUrl           String?
+  isActive            Boolean          @default(true)
+  mustChangePassword  Boolean          @default(false)
+  passwordChangedAt   DateTime?
+  twoFactorEnabled    Boolean          @default(false)
+  lastLoginAt         DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
-  // Vínculos & RBAC
+  // Multi-Tenancy & Governança (Fonte da Verdade)
   memberships         Membership[]
   sessions            Session[]
   sentInvitations     Invitation[]     @relation("SentInvitations")
   invitedMemberships  Membership[]     @relation("MembershipInvitedBy")
   createdAssignments CaseAssignment[] @relation("AssignmentsCreated")
 
-  // Casos e Atividades
+  // Casos e Atividades Clínicas
   casesAsDoctor       Case[]           @relation("DoctorCases")
   casesAsPlanner      Case[]           @relation("PlannerCases")
   uploadedFiles       CaseFile[]
@@ -203,31 +85,29 @@ model User {
   recordedOperationalEvents     OperationalEvent[]       @relation("OperationalEventsRecordedBy")
   createdExternalLinks          ExternalSystemLink[]     @relation("ExternalLinksCreatedBy")
 
-  // Legado de compatibilidade durante migração
-  role                UserRole?
-  clinicId            String?          @map("clinic_id") @db.Uuid
-  professionalIdCro   String?          @map("professional_id_cro") @db.VarChar(50)
+  // Campos de compatibilidade durante migração gradual (Fase 1 -> 3)
+  role                String?
+  clinicId            String?
+  professionalIdCro   String?
   legacyClinic        Organization?    @relation("LegacyUserClinic", fields: [clinicId], references: [id], onDelete: SetNull)
-
-  @@map("users")
 }
 
 // ============================================================================
 // 3. VÍNCULO (Membership: Liga User à Organization com Role, Status e CRO)
 // ============================================================================
 model Membership {
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String           @map("user_id") @db.Uuid
-  organizationId  String           @map("organization_id") @db.Uuid
-  role            UserRole
-  status          MembershipStatus @default(ACTIVE)
-  croNumber       String?          @map("cro_number") @db.VarChar(50)
-  croUf           String?          @map("cro_uf") @db.VarChar(2)
-  croStatus       CROStatus        @default(NOT_REQUIRED) @map("cro_status")
-  croVerifiedAt   DateTime?        @map("cro_verified_at")
-  invitedById     String?          @map("invited_by_id") @db.Uuid
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
+  id              String           @id @default(uuid())
+  userId          String
+  organizationId  String
+  role            String           // SUPER_ADMIN, PLANNER_3D, PRODUCTION_QC, FINANCE, SUPPORT, CLINIC_ADMIN, DOCTOR, CLINIC_ASSISTANT
+  status          String           @default("ACTIVE") // INVITED, PENDING_VERIFICATION, ACTIVE, SUSPENDED, DISABLED
+  croNumber       String?
+  croUf           String?
+  croStatus       String           @default("NOT_REQUIRED") // NOT_REQUIRED, PENDING, VERIFIED, REJECTED
+  croVerifiedAt   DateTime?
+  invitedById     String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -241,46 +121,44 @@ model Membership {
   @@unique([userId, organizationId, role])
   @@index([userId])
   @@index([organizationId])
-  @@map("memberships")
 }
 
 // ============================================================================
 // 3.1 PERMISSÕES DE VÍNCULO (Granular Custom Permissions per Membership)
 // ============================================================================
 model MembershipPermission {
-  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  membershipId String     @map("membership_id") @db.Uuid
-  permission   String     @db.VarChar(100)
-  createdAt    DateTime   @default(now()) @map("created_at")
+  id           String     @id @default(uuid())
+  membershipId String
+  permission   String     // Código da permissão (ex: CASE_READ, CASE_CREATE, SETUP_APPROVE)
+  createdAt    DateTime   @default(now())
 
   membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 
   @@unique([membershipId, permission])
   @@index([membershipId])
-  @@map("membership_permissions")
 }
 
 // ============================================================================
 // 4. CONVITES (Token Seguro e Atribuição Travada com Permissões Concedidas)
 // ============================================================================
 model Invitation {
-  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId      String           @map("organization_id") @db.Uuid
-  fullName            String?          @map("full_name") @db.VarChar(255)
-  email               String           @db.VarChar(255)
-  role                UserRole
-  tokenHash           String           @unique @map("token_hash") @db.VarChar(255)
-  croNumber           String?          @map("cro_number") @db.VarChar(50)
-  croUf               String?          @map("cro_uf") @db.VarChar(2)
-  status              InvitationStatus @default(PENDING)
-  emailDeliveryStatus String           @default("PENDING") @map("email_delivery_status") @db.VarChar(30)
-  emailSentAt         DateTime?        @map("email_sent_at")
-  emailError          String?          @map("email_error") @db.Text
-  expiresAt           DateTime         @map("expires_at")
-  invitedById         String           @map("invited_by_id") @db.Uuid
-  acceptedAt          DateTime?        @map("accepted_at")
-  createdAt           DateTime         @default(now()) @map("created_at")
-  updatedAt           DateTime         @updatedAt @map("updated_at")
+  id                  String       @id @default(uuid())
+  organizationId      String
+  fullName            String?
+  email               String
+  role                String       // Papel base (teto de permissões)
+  tokenHash           String       @unique
+  croNumber           String?
+  croUf               String?
+  status              String       @default("PENDING") // PENDING, ACCEPTED, REVOKED, EXPIRED
+  emailDeliveryStatus String       @default("PENDING") // PENDING, SENT, FAILED, UNCONFIGURED
+  emailSentAt         DateTime?
+  emailError          String?
+  expiresAt           DateTime
+  invitedById         String
+  acceptedAt          DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 
   organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitedBy       User                   @relation("SentInvitations", fields: [invitedById], references: [id], onDelete: Cascade)
@@ -288,93 +166,88 @@ model Invitation {
 
   @@index([email])
   @@index([organizationId])
-  @@map("invitations")
 }
 
 // ============================================================================
 // 4.1 PERMISSÕES DO CONVITE (Permissões granulares atribuídas no momento do convite)
 // ============================================================================
 model InvitationPermission {
-  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  invitationId String     @map("invitation_id") @db.Uuid
-  permission   String     @db.VarChar(100)
-  createdAt    DateTime   @default(now()) @map("created_at")
+  id           String     @id @default(uuid())
+  invitationId String
+  permission   String
+  createdAt    DateTime   @default(now())
 
   invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
 
   @@unique([invitationId, permission])
   @@index([invitationId])
-  @@map("invitation_permissions")
 }
 
 // ============================================================================
 // 5. ATRIBUIÇÃO DE CASOS (CaseAssignment: Planner, QC, Suporte com Histórico)
 // ============================================================================
 model CaseAssignment {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId        String           @map("case_id") @db.Uuid
-  membershipId  String           @map("membership_id") @db.Uuid
-  roleInCase    AssignmentRole   @default(PLANNER) @map("role_in_case")
-  status        AssignmentStatus @default(ACTIVE)
-  assignedById  String?          @map("assigned_by_id") @db.Uuid
-  assignedAt    DateTime         @default(now()) @map("assigned_at")
-  completedAt   DateTime?        @map("completed_at")
-  notes         String?          @db.Text
+  id            String      @id @default(uuid())
+  caseId        String
+  membershipId  String
+  roleInCase    String      @default("PLANNER") // PLANNER, QC, SUPPORT
+  status        String      @default("ACTIVE")  // ACTIVE, COMPLETED, REASSIGNED
+  assignedById  String?
+  assignedAt    DateTime    @default(now())
+  completedAt   DateTime?
+  notes         String?
 
-  case          Case             @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  membership    Membership       @relation(fields: [membershipId], references: [id], onDelete: Cascade)
-  assignedBy    User?            @relation("AssignmentsCreated", fields: [assignedById], references: [id], onDelete: SetNull)
+  case          Case        @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  membership    Membership  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  assignedBy    User?       @relation("AssignmentsCreated", fields: [assignedById], references: [id], onDelete: SetNull)
 
   @@index([caseId, membershipId])
-  @@map("case_assignments")
 }
 
 // ============================================================================
 // 6. PACIENTES
 // ============================================================================
 model Patient {
-  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId    String       @map("clinic_id") @db.Uuid
-  fullName    String       @map("full_name") @db.VarChar(255)
-  birthDate   DateTime     @map("birth_date") @db.Date
-  gender      String       @db.VarChar(20)
-  phone       String       @db.VarChar(30)
-  email       String?      @db.VarChar(255)
-  tcleSigned  Boolean      @default(false) @map("tcle_signed")
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
+  id          String       @id @default(uuid())
+  clinicId    String
+  fullName    String
+  birthDate   DateTime
+  gender      String
+  phone       String
+  email       String?
+  tcleSigned  Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   clinic      Organization @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   cases       Case[]
   externalLinks ExternalSystemLink[]
-
-  @@map("patients")
 }
 
 // ============================================================================
 // 7. CASO CLÍNICO
 // ============================================================================
 model Case {
-  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseCode              String           @unique @map("case_code") @db.VarChar(50)
-  patientId             String           @map("patient_id") @db.Uuid
-  doctorId              String           @map("doctor_id") @db.Uuid
-  doctorMembershipId    String?          @map("doctor_membership_id") @db.Uuid
-  clinicId              String           @map("clinic_id") @db.Uuid
-  status                CaseStatus       @default(DRAFT)
-  treatedArches         TreatedArches    @default(BOTH) @map("treated_arches")
-  chiefComplaint        String?          @map("chief_complaint") @db.Text
-  angleClass            String?          @map("angle_class") @db.VarChar(50)
-  restrictedTeethFdi    String?          @map("restricted_teeth_fdi") @db.Text
-  iprPreferences        String?          @map("ipr_preferences") @db.Text
-  attachmentPreferences String?          @map("attachment_preferences") @db.Text
-  doctorNotes           String?          @map("doctor_notes") @db.Text
-  assignedPlannerId     String?          @map("assigned_planner_id") @db.Uuid
-  parentCaseId          String?          @map("parent_case_id") @db.Uuid
-  submittedAt           DateTime?        @map("submitted_at")
-  approvedAt            DateTime?        @map("approved_at")
-  createdAt             DateTime         @default(now()) @map("created_at")
-  updatedAt             DateTime         @updatedAt @map("updated_at")
+  id                    String           @id @default(uuid())
+  caseCode              String           @unique
+  patientId             String
+  doctorId              String
+  doctorMembershipId    String?
+  clinicId              String
+  status                String           @default("DRAFT")
+  treatedArches         String           @default("BOTH") // UPPER, LOWER, BOTH
+  chiefComplaint        String?
+  angleClass            String?
+  restrictedTeethFdi    String?          // JSON Array string: ["16", "36"]
+  iprPreferences        String?          // JSON Object string
+  attachmentPreferences String?          // JSON Object string
+  doctorNotes           String?
+  assignedPlannerId     String?
+  parentCaseId          String?
+  submittedAt           DateTime?
+  approvedAt            DateTime?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   patient               Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor                User             @relation("DoctorCases", fields: [doctorId], references: [id])
@@ -391,7 +264,7 @@ model Case {
   orders                Order[]
   assignments           CaseAssignment[]
 
-  // Relações Clínicas Estruturadas (Contrato Canônico)
+  // Novas Relações Clínicas Estruturadas (Contrato Canônico)
   clinicalCondition     ClinicalCondition?
   treatmentPlan         TreatmentPlan?
   consents              CaseConsent[]
@@ -406,107 +279,97 @@ model Case {
   serviceOrders         ServiceOrder[]
   operationalEvents     OperationalEvent[]
   externalLinks         ExternalSystemLink[]
-
-  @@map("cases")
 }
 
 // ============================================================================
 // 8. ARQUIVOS DO CASO
 // ============================================================================
 model CaseFile {
-  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId            String     @map("case_id") @db.Uuid
-  slotNumber        Int        @map("slot_number")
-  category          String     @db.VarChar(50)
-  type              String?    @db.VarChar(100)
-  originalFileName  String     @map("original_file_name") @db.VarChar(255)
-  storageKey        String     @map("storage_key") @db.VarChar(500)
-  mimeType          String     @map("mime_type") @db.VarChar(100)
-  fileSizeBytes     Int        @map("file_size_bytes")
-  fileHashSha256    String?    @map("file_hash_sha256") @db.VarChar(64)
-  status            FileStatus @default(PENDING)
-  uploadedById      String?    @map("uploaded_by_id") @db.Uuid
-  createdAt         DateTime   @default(now()) @map("created_at")
+  id                String    @id @default(uuid())
+  caseId            String
+  slotNumber        Int
+  category          String    // EXTRAORAL, INTRAORAL, RADIOGRAPH, SCAN_3D
+  type              String?   // Subtipo clínico específico (ex: STL_MAXILLA, STL_MANDIBLE, PHOTO_FRONTAL, etc.)
+  originalFileName  String
+  storageKey        String
+  mimeType          String
+  fileSizeBytes     Int
+  fileHashSha256    String?
+  status            String    @default("PENDING") // PENDING, UPLOADING, UPLOADED, VERIFIED, ERROR
+  uploadedById      String?
+  createdAt         DateTime  @default(now())
 
-  case              Case       @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  uploadedBy        User?      @relation(fields: [uploadedById], references: [id])
-
-  @@map("case_files")
+  case              Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  uploadedBy        User?     @relation(fields: [uploadedById], references: [id])
 }
 
 // ============================================================================
 // 9. SETUP VIRTUAL 3D
 // ============================================================================
 model Setup {
-  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId              String       @map("case_id") @db.Uuid
-  versionNumber       Int          @default(1) @map("version_number")
-  status              SetupStatus  @default(DRAFT)
-  upperAlignersCount  Int          @default(0) @map("upper_aligners_count")
-  lowerAlignersCount  Int          @default(0) @map("lower_aligners_count")
-  modelStorageUrl     String?      @map("model_storage_url") @db.VarChar(500)
-  iprSchedule         String?      @map("ipr_schedule") @db.Text
-  attachmentSchedule  String?      @map("attachment_schedule") @db.Text
-  plannerComments     String?      @map("planner_comments") @db.Text
-  approvedByDoctorId  String?      @map("approved_by_doctor_id") @db.Uuid
-  approvedAt          DateTime?    @map("approved_at")
-  approvalIpAddress   String?      @map("approval_ip_address") @db.VarChar(45)
-  createdAt           DateTime     @default(now()) @map("created_at")
+  id                  String       @id @default(uuid())
+  caseId              String
+  versionNumber       Int          @default(1)
+  status              String       @default("DRAFT") // DRAFT, PUBLISHED, REJECTED, APPROVED
+  upperAlignersCount  Int          @default(0)
+  lowerAlignersCount  Int          @default(0)
+  modelStorageUrl     String?
+  iprSchedule         String?      // JSON string
+  attachmentSchedule  String?      // JSON string
+  plannerComments     String?
+  approvedByDoctorId  String?
+  approvedAt          DateTime?
+  approvalIpAddress   String?
+  createdAt           DateTime     @default(now())
 
   case                Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
   approvedByDoctor    User?        @relation("ApprovedSetups", fields: [approvedByDoctorId], references: [id])
   stages              SetupStage[]
-
-  @@map("setups")
 }
 
 model SetupStage {
-  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  setupId                 String   @map("setup_id") @db.Uuid
-  stageIndex              Int      @map("stage_index")
-  upperMeshStorageKey     String?  @map("upper_mesh_storage_key") @db.VarChar(500)
-  lowerMeshStorageKey     String?  @map("lower_mesh_storage_key") @db.VarChar(500)
-  toothTransformMatrices  String?  @map("tooth_transform_matrices") @db.Text
+  id                      String    @id @default(uuid())
+  setupId                 String
+  stageIndex              Int
+  upperMeshStorageKey     String?
+  lowerMeshStorageKey     String?
+  toothTransformMatrices  String?   // JSON string
 
-  setup                   Setup    @relation(fields: [setupId], references: [id], onDelete: Cascade)
-
-  @@map("setup_stages")
+  setup                   Setup     @relation(fields: [setupId], references: [id], onDelete: Cascade)
 }
 
 // ============================================================================
 // 10. MENSAGENS E CHAT
 // ============================================================================
 model CaseMessage {
-  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId              String   @map("case_id") @db.Uuid
-  senderId            String   @map("sender_id") @db.Uuid
-  content             String   @db.Text
-  mentionedTeethFdi   String?  @map("mentioned_teeth_fdi") @db.Text
-  attachmentUrls      String?  @map("attachment_urls") @db.Text
-  isInternalLabOnly   Boolean  @default(false) @map("is_internal_lab_only")
-  createdAt           DateTime @default(now()) @map("created_at")
+  id                  String    @id @default(uuid())
+  caseId              String
+  senderId            String
+  content             String
+  mentionedTeethFdi   String?
+  attachmentUrls      String?   // JSON string
+  isInternalLabOnly   Boolean   @default(false)
+  createdAt           DateTime  @default(now())
 
-  case                Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  sender              User     @relation(fields: [senderId], references: [id])
-
-  @@map("case_messages")
+  case                Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  sender              User      @relation(fields: [senderId], references: [id])
 }
 
 // ============================================================================
 // 11. AUDITORIA & GOVERNANÇA (LGPD)
 // ============================================================================
 model AuditLog {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId          String?       @map("case_id") @db.Uuid
-  userId          String        @map("user_id") @db.Uuid
-  organizationId  String?       @map("organization_id") @db.Uuid
-  membershipId    String?       @map("membership_id") @db.Uuid
-  action          String        @db.VarChar(100)
-  entityAffected  String        @map("entity_affected") @db.VarChar(100)
-  payloadDiff     String?       @map("payload_diff") @db.Text
-  ipAddress       String        @map("ip_address") @db.VarChar(45)
-  userAgent       String        @map("user_agent") @db.VarChar(255)
-  createdAt       DateTime      @default(now()) @map("created_at")
+  id              String        @id @default(uuid())
+  caseId          String?
+  userId          String
+  organizationId  String?
+  membershipId    String?
+  action          String
+  entityAffected  String
+  payloadDiff     String?       // JSON string
+  ipAddress       String
+  userAgent       String
+  createdAt       DateTime      @default(now())
 
   case            Case?         @relation(fields: [caseId], references: [id], onDelete: SetNull)
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -516,172 +379,165 @@ model AuditLog {
   @@index([userId])
   @@index([organizationId])
   @@index([caseId])
-  @@map("audit_logs")
 }
 
 // ============================================================================
 // 12. ORDENS E FATURAMENTO
 // ============================================================================
 model Order {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId          String        @map("case_id") @db.Uuid
-  orderCode       String        @unique @map("order_code") @db.VarChar(50)
-  planType        String        @map("plan_type") @db.VarChar(50)
-  amount          Float         @db.DoublePrecision
-  paymentStatus   PaymentStatus @default(PENDING) @map("payment_status")
-  trackingCode    String?       @map("tracking_code") @db.VarChar(100)
-  carrierName     String?       @map("carrier_name") @db.VarChar(100)
-  dispatchedAt    DateTime?     @map("dispatched_at")
-  deliveredAt     DateTime?     @map("delivered_at")
-  createdAt       DateTime      @default(now()) @map("created_at")
+  id              String    @id @default(uuid())
+  caseId          String
+  orderCode       String    @unique
+  planType        String    // LITE, MODERATE, FULL, REFINEMENT
+  amount          Float
+  paymentStatus   String    @default("PENDING") // PENDING, PAID, BILLED, CANCELLED
+  trackingCode    String?
+  carrierName     String?
+  dispatchedAt    DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime  @default(now())
 
   case            Case                    @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  contractId      String?                 @map("contract_id") @db.Uuid
+  contractId      String?
   contract        CaseCommercialContract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
-
-  @@map("orders")
 }
 
 // ============================================================================
 // 13. SESSÕES GERENCIÁVEIS (Revogação Imediata e Auditoria de Acesso)
 // ============================================================================
 model Session {
-  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId         String       @map("user_id") @db.Uuid
-  membershipId   String       @map("membership_id") @db.Uuid
-  ipAddress      String?      @map("ip_address") @db.VarChar(45)
-  userAgent      String?      @map("user_agent") @db.VarChar(255)
-  isValid        Boolean      @default(true) @map("is_valid")
-  expiresAt      DateTime     @map("expires_at")
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
+  id             String       @id @default(uuid())
+  userId         String
+  membershipId   String
+  ipAddress      String?
+  userAgent      String?
+  isValid        Boolean      @default(true)
+  expiresAt      DateTime
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   membership     Membership   @relation(fields: [membershipId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([membershipId])
-  @@map("sessions")
 }
 
 // ============================================================================
 // 14. CONDIÇÃO CLÍNICA EXISTENTE (ClinicalCondition: Oclusão e Linha Média Atual)
 // ============================================================================
 model ClinicalCondition {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId       String   @unique @map("case_id") @db.Uuid
+  id           String   @id @default(uuid())
+  caseId       String   @unique
 
-  upperMidline String   @map("upper_midline") @db.VarChar(50) // CENTERED, DEVIATED_RIGHT, DEVIATED_LEFT
-  lowerMidline String   @map("lower_midline") @db.VarChar(50) // CENTERED, DEVIATED_RIGHT, DEVIATED_LEFT
+  upperMidline String   // CENTERED, DEVIATED_RIGHT, DEVIATED_LEFT
+  lowerMidline String   // CENTERED, DEVIATED_RIGHT, DEVIATED_LEFT
 
-  canineRight  String   @map("canine_right") @db.VarChar(50)  // CLASS_I, CLASS_II, CLASS_III
-  canineLeft   String   @map("canine_left") @db.VarChar(50)   // CLASS_I, CLASS_II, CLASS_III
+  canineRight  String   // CLASS_I, CLASS_II, CLASS_III
+  canineLeft   String   // CLASS_I, CLASS_II, CLASS_III
 
-  molarRight   String   @map("molar_right") @db.VarChar(50)   // CLASS_I, CLASS_II, CLASS_III
-  molarLeft    String   @map("molar_left") @db.VarChar(50)    // CLASS_I, CLASS_II, CLASS_III
+  molarRight   String   // CLASS_I, CLASS_II, CLASS_III
+  molarLeft    String   // CLASS_I, CLASS_II, CLASS_III
 
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   case         Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-
-  @@map("clinical_conditions")
 }
 
 // ============================================================================
 // 15. PLANO DE TRATAMENTO PARAMETRIZADO (TreatmentPlan: Ações Biomecânicas)
 // ============================================================================
 model TreatmentPlan {
-  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId                 String   @unique @map("case_id") @db.Uuid
+  id                     String   @id @default(uuid())
+  caseId                 String   @unique
 
-  upperMidline           String   @map("upper_midline") @db.VarChar(50)       // MAINTAIN, IMPROVE
-  lowerMidline           String   @map("lower_midline") @db.VarChar(50)       // MAINTAIN, IMPROVE
-  overjet                String   @db.VarChar(50)                             // MAINTAIN, IMPROVE
-  overbite               String   @db.VarChar(50)                             // MAINTAIN, IMPROVE
-  archForm               String   @map("arch_form") @db.VarChar(50)           // MAINTAIN, IMPROVE
-  expansion              String   @db.VarChar(50)                             // MAINTAIN, IMPROVE
-  canineRelationship     String   @map("canine_relationship") @db.VarChar(50) // MAINTAIN, IMPROVE
-  molarRelationship      String   @map("molar_relationship") @db.VarChar(50)  // MAINTAIN, IMPROVE
+  upperMidline           String   // MAINTAIN, IMPROVE
+  lowerMidline           String   // MAINTAIN, IMPROVE
+  overjet                String   // MAINTAIN, IMPROVE
+  overbite               String   // MAINTAIN, IMPROVE
+  archForm               String   // MAINTAIN, IMPROVE
+  expansion              String   // MAINTAIN, IMPROVE
+  canineRelationship     String   // MAINTAIN, IMPROVE
+  molarRelationship      String   // MAINTAIN, IMPROVE
 
   ipr                    Boolean  @default(false)
 
   attachment             Boolean  @default(false)
-  intermaxillaryElastic  String   @default("NO") @map("intermaxillary_elastic") @db.VarChar(50) // NO, IF_NECESSARY, YES
+  intermaxillaryElastic  String   @default("NO") // NO, IF_NECESSARY, YES
 
-  classIICorrection      String   @default("DO_NOT_CORRECT") @map("class_ii_correction") @db.VarChar(50)
-  classIIICorrection     String   @default("DO_NOT_CORRECT") @map("class_iii_correction") @db.VarChar(50)
+  classIICorrection      String   @default("DO_NOT_CORRECT") // CORRECT, DO_NOT_CORRECT
+  classIIICorrection     String   @default("DO_NOT_CORRECT") // CORRECT, DO_NOT_CORRECT
 
-  smartAttachments       String?  @map("smart_attachments") @db.Text
-  diastemas              String   @default("NONE") @db.VarChar(50) // NONE, CLOSE_ALL, CLOSE_SELECTED
+  smartAttachments       String?
+  diastemas              String   @default("NONE") // NONE, CLOSE_ALL, CLOSE_SELECTED
 
-  additionalInstructions String?  @map("additional_instructions") @db.Text
+  additionalInstructions String?
 
-  createdAt              DateTime @default(now()) @map("created_at")
-  updatedAt              DateTime @updatedAt @map("updated_at")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   case                   Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-
-  @@map("treatment_plans")
 }
 
 // ============================================================================
 // 16. TERMO DE CONSENTIMENTO E AUDITORIA (CaseConsent: Fonte da Verdade Legal)
 // ============================================================================
 model CaseConsent {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId          String   @map("case_id") @db.Uuid
+  id              String   @id @default(uuid())
+  caseId          String
 
-  policyVersion   String   @map("policy_version") @db.VarChar(50)
-  policyHash      String   @map("policy_hash") @db.VarChar(128)
+  policyVersion   String
+  policyHash      String
 
-  acceptedAt      DateTime @default(now()) @map("accepted_at")
-  ipAddress       String?  @map("ip_address") @db.VarChar(45)
-  userAgent       String?  @map("user_agent") @db.VarChar(255)
+  acceptedAt      DateTime @default(now())
+  ipAddress       String?
+  userAgent       String?
 
-  scrollCompleted Boolean  @default(false) @map("scroll_completed")
+  scrollCompleted Boolean  @default(false)
 
-  signatureKey    String?  @map("signature_key") @db.VarChar(500)
-  signatureHash   String?  @map("signature_hash") @db.VarChar(128)
+  signatureKey    String?
+  signatureHash   String?
 
   case            Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   @@index([caseId])
-  @@map("case_consents")
 }
 
 // ============================================================================
 // 17. CONTRATO COMERCIAL ÚNICO POR CASO E VERSÕES IMUTÁVEIS
 // ============================================================================
 model CaseCommercialContract {
-  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId                String            @unique @map("case_id") @db.Uuid
-  contractCode          String            @unique @map("contract_code") @db.VarChar(50)
-  versionNumber         Int               @default(1) @map("version_number")
-  status                String            @default("DRAFT") @db.VarChar(50)
+  id                    String            @id @default(uuid())
+  caseId                String            @unique // Exatamente 1 contrato vigente por caso
+  contractCode          String            @unique // Ex: "CTR-2026-0001"
+  versionNumber         Int               @default(1)
+  status                String            @default("DRAFT") // DRAFT, CONFIRMED, AMENDED, CANCELLED
 
-  packageName           String            @map("package_name") @db.VarChar(100)
-  contractedAligners    Int               @map("contracted_aligners")
-  totalPriceCents       Int               @map("total_price_cents")
-  currency              String            @default("BRL") @db.VarChar(10)
+  packageName           String            // Ex: "FyAlign Comprehensive", "FyAlign Lite 14"
+  contractedAligners    Int               // Quantidade total de pares contratados
+  totalPriceCents       Int               // Valor em centavos inteiros (Ex: 120000 = R$ 1.200,00)
+  currency              String            @default("BRL")
 
-  productionModel       String            @default("HYBRID") @map("production_model") @db.VarChar(50)
-  deliveryModel         String            @default("BATCHED") @map("delivery_model") @db.VarChar(50)
+  productionModel       String            @default("HYBRID") // ALL_AT_ONCE, PHASED_BATCHES, HYBRID
+  deliveryModel         String            @default("BATCHED")  // SINGLE_SHIPMENT, STAGED_SHIPMENTS
 
-  includedRefinements   Int               @default(0) @map("included_refinements")
-  refinementWindowDays  Int               @default(180) @map("refinement_window_days")
-  extraAlignerPriceCents Int              @default(0) @map("extra_aligner_price_cents")
+  // Política de Refinamentos Acordada
+  includedRefinements   Int               @default(0)    // Franquia de refinamentos inclusos
+  refinementWindowDays  Int               @default(180)  // Janela em dias para solicitar
+  extraAlignerPriceCents Int              @default(0)    // Custo em centavos por par excedente
 
-  setupSlaBusinessDays  Int               @default(3) @map("setup_sla_business_days")
-  productionSlaDays     Int               @default(15) @map("production_sla_days")
-  productionSlaDayType  String            @default("CALENDAR_DAYS") @map("production_sla_day_type") @db.VarChar(50)
+  // Regras de Prazo (SLAs Configuráveis por Contrato/Plano — Fase B)
+  setupSlaBusinessDays  Int               @default(3)
+  productionSlaDays     Int               @default(15)
+  productionSlaDayType  String            @default("CALENDAR_DAYS") // CALENDAR_DAYS, BUSINESS_DAYS
 
-  commercialNotes       String?           @map("commercial_notes") @db.Text
-  confirmedById         String?           @map("confirmed_by_id") @db.Uuid
-  confirmedAt           DateTime?         @map("confirmed_at")
+  commercialNotes       String?
+  confirmedById         String?
+  confirmedAt           DateTime?
 
-  createdAt             DateTime          @default(now()) @map("created_at")
-  updatedAt             DateTime          @updatedAt @map("updated_at")
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
 
   case                  Case              @relation(fields: [caseId], references: [id], onDelete: Cascade)
   confirmedBy           User?             @relation("ConfirmedContracts", fields: [confirmedById], references: [id])
@@ -689,67 +545,65 @@ model CaseCommercialContract {
   productionUnits       ProductionUnit[]
   refinements           RefinementRequest[]
   orders                Order[]
-
-  @@map("case_commercial_contracts")
 }
 
 model ContractVersion {
-  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  contractId            String                  @map("contract_id") @db.Uuid
-  versionNumber         Int                     @map("version_number")
+  id                    String                  @id @default(uuid())
+  contractId            String
+  versionNumber         Int
 
-  contractedAligners    Int                     @map("contracted_aligners")
-  totalPriceCents       Int                     @map("total_price_cents")
-  productionModel       String                  @map("production_model") @db.VarChar(50)
-  deliveryModel         String                  @map("delivery_model") @db.VarChar(50)
-  includedRefinements   Int                     @map("included_refinements")
-  refinementWindowDays  Int                     @map("refinement_window_days")
-  extraAlignerPriceCents Int                    @map("extra_aligner_price_cents")
-  setupSlaBusinessDays  Int                     @default(3) @map("setup_sla_business_days")
-  productionSlaDays     Int                     @default(15) @map("production_sla_days")
-  productionSlaDayType  String                  @default("CALENDAR_DAYS") @map("production_sla_day_type") @db.VarChar(50)
+  contractedAligners    Int
+  totalPriceCents       Int
+  productionModel       String
+  deliveryModel         String
+  includedRefinements   Int
+  refinementWindowDays  Int
+  extraAlignerPriceCents Int
+  setupSlaBusinessDays  Int                     @default(3)
+  productionSlaDays     Int                     @default(15)
+  productionSlaDayType  String                  @default("CALENDAR_DAYS")
 
-  snapshotJson          String                  @map("snapshot_json") @db.Text
-  changeReason          String                  @map("change_reason") @db.VarChar(500)
-  changedById           String                  @map("changed_by_id") @db.Uuid
-  createdAt             DateTime                @default(now()) @map("created_at")
+  snapshotJson          String                  // Cópia serializada integral (incluindo cronograma)
+  changeReason          String                  // Justificativa obrigatória da alteração
+  changedById           String
+  createdAt             DateTime                @default(now())
 
   contract              CaseCommercialContract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
   changedBy             User                    @relation("ContractVersionsChanged", fields: [changedById], references: [id])
 
   @@unique([contractId, versionNumber])
   @@index([contractId])
-  @@map("contract_versions")
 }
 
 // ============================================================================
 // 18. UNIDADES DE PRODUÇÃO (RASTREAMENTO HÍBRIDO: PARES E LOTES)
 // ============================================================================
 model ProductionUnit {
-  id                  String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  contractId          String                  @map("contract_id") @db.Uuid
-  caseId              String                  @map("case_id") @db.Uuid
-  refinementRequestId String?                 @map("refinement_request_id") @db.Uuid
+  id                  String                  @id @default(uuid())
+  contractId          String
+  caseId              String
+  refinementRequestId String?
 
-  unitCode            String                  @map("unit_code") @db.VarChar(50)
-  type                String                  @default("BATCH") @db.VarChar(50)
-  quantityPairs       Int                     @map("quantity_pairs")
-  shippedQuantity     Int                     @default(0) @map("shipped_quantity")
-  stagesDescription   String                  @map("stages_description") @db.VarChar(255)
+  unitCode            String                  // Ex: "LOTE-01" ou "PAR-05"
+  type                String                  @default("BATCH") // SINGLE_PAIR, BATCH
+  quantityPairs       Int                     // Quantidade total física que esta unidade representa
+  shippedQuantity     Int                     @default(0) // Quantidade já expedida
+  stagesDescription   String                  // Ex: "Estágios 01 a 06 (Superior e Inferior)"
 
-  status              String                  @default("PENDING") @db.VarChar(50)
+  status              String                  @default("PENDING")
+  // PENDING, IN_PRODUCTION, QC_INSPECTION, QC_PASSED, QC_REJECTED, SHIPPED
 
-  plannedStartDate    DateTime?               @map("planned_start_date")
-  plannedEndDate      DateTime?               @map("planned_end_date")
-  actualStartDate     DateTime?               @map("actual_start_date")
-  actualEndDate       DateTime?               @map("actual_end_date")
+  plannedStartDate    DateTime?
+  plannedEndDate      DateTime?
+  actualStartDate     DateTime?
+  actualEndDate       DateTime?
 
-  qcApprovedAt        DateTime?               @map("qc_approved_at")
-  qcApprovedById      String?                 @map("qc_approved_by_id") @db.Uuid
-  qcNotes             String?                 @map("qc_notes") @db.Text
+  qcApprovedAt        DateTime?
+  qcApprovedById      String?
+  qcNotes             String?
 
-  createdAt           DateTime                @default(now()) @map("created_at")
-  updatedAt           DateTime                @updatedAt @map("updated_at")
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
 
   contract            CaseCommercialContract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
   case                Case                    @relation(fields: [caseId], references: [id], onDelete: Cascade)
@@ -759,76 +613,76 @@ model ProductionUnit {
 
   @@index([caseId])
   @@index([contractId])
-  @@map("production_units")
 }
 
 // ============================================================================
 // 19. EXPEDIÇÃO FÍSICA E REMESSAS (ENTREGAS PARCIAIS COM INTEGRIDADE)
 // ============================================================================
 model Shipment {
-  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId              String          @map("case_id") @db.Uuid
-  shipmentCode        String          @unique @map("shipment_code") @db.VarChar(50)
-  carrierName         String          @map("carrier_name") @db.VarChar(100)
-  trackingCode        String?         @map("tracking_code") @db.VarChar(100)
-  status              String          @default("PREPARING") @db.VarChar(50)
+  id                  String          @id @default(uuid())
+  caseId              String
+  shipmentCode        String          @unique // Ex: "SHP-2026-0001"
+  carrierName         String          // Ex: "Correios Sedex", "Loggi", "DHL"
+  trackingCode        String?
+  status              String          @default("PREPARING") // PREPARING, DISPATCHED, DELIVERED, RETURNED
 
-  plannedDate         DateTime?       @map("planned_date")
-  shippedAt           DateTime?       @map("shipped_at")
-  deliveredAt         DateTime?       @map("delivered_at")
+  plannedDate         DateTime?
+  shippedAt           DateTime?
+  deliveredAt         DateTime?
 
-  notes               String?         @db.Text
-  dispatchedById      String?         @map("dispatched_by_id") @db.Uuid
-  createdAt           DateTime        @default(now()) @map("created_at")
+  notes               String?
+  dispatchedById      String?
+  createdAt           DateTime        @default(now())
 
   case                Case            @relation(fields: [caseId], references: [id], onDelete: Cascade)
   dispatchedBy        User?           @relation("DispatchedShipments", fields: [dispatchedById], references: [id])
   items               ShipmentItem[]
 
   @@index([caseId])
-  @@map("shipments")
 }
 
 model ShipmentItem {
-  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shipmentId          String          @map("shipment_id") @db.Uuid
-  productionUnitId    String          @map("production_unit_id") @db.Uuid
-  quantityShipped     Int             @map("quantity_shipped")
+  id                  String          @id @default(uuid())
+  shipmentId          String
+  productionUnitId    String
+  quantityShipped     Int
 
   shipment            Shipment        @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
   productionUnit      ProductionUnit  @relation(fields: [productionUnitId], references: [id], onDelete: Cascade)
 
   @@index([shipmentId])
   @@index([productionUnitId])
-  @@map("shipment_items")
 }
 
 // ============================================================================
 // 20. REFINAMENTOS DESACOPLADOS (SEM DUPLICAR O CASO CLÍNICO)
 // ============================================================================
 model RefinementRequest {
-  id                          String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId                      String                  @map("case_id") @db.Uuid
-  contractId                  String                  @map("contract_id") @db.Uuid
-  contractVersionUsed         Int                     @map("contract_version_used")
-  sequenceNumber              Int                     @map("sequence_number")
+  id                          String                  @id @default(uuid())
+  caseId                      String
+  contractId                  String
+  contractVersionUsed         Int
+  sequenceNumber              Int
 
-  clinicalReason              String                  @map("clinical_reason") @db.Text
-  clinicalStatus              String                  @default("PENDING_DOCTOR_APPROVAL") @map("clinical_status") @db.VarChar(50)
+  clinicalReason              String
+  clinicalStatus              String                  @default("PENDING_DOCTOR_APPROVAL")
+  // PENDING_DOCTOR_APPROVAL, CLINICALLY_APPROVED, CLINICALLY_REJECTED
 
-  isCoveredByContract         Boolean                 @default(true) @map("is_covered_by_contract")
-  extraAlignersCount          Int                     @default(0) @map("extra_aligners_count")
-  extraAmountChargedCents     Int                     @default(0) @map("extra_amount_charged_cents")
-  commercialStatus            String                  @default("APPROVED") @map("commercial_status") @db.VarChar(50)
+  // Decisão Comercial Independente
+  isCoveredByContract         Boolean                 @default(true)
+  extraAlignersCount          Int                     @default(0)
+  extraAmountChargedCents     Int                     @default(0)
+  commercialStatus            String                  @default("APPROVED")
+  // APPROVED, PENDING_COMMERCIAL_APPROVAL, COMMERCIALLY_APPROVED, COMMERCIAL_REJECTED
 
-  requestedById               String                  @map("requested_by_id") @db.Uuid
-  clinicallyApprovedById      String?                 @map("clinically_approved_by_id") @db.Uuid
-  commerciallyApprovedById    String?                 @map("commercially_approved_by_id") @db.Uuid
-  clinicallyApprovedAt        DateTime?               @map("clinically_approved_at")
-  commerciallyApprovedAt      DateTime?               @map("commercially_approved_at")
+  requestedById               String
+  clinicallyApprovedById      String?
+  commerciallyApprovedById    String?
+  clinicallyApprovedAt        DateTime?
+  commerciallyApprovedAt      DateTime?
 
-  createdAt                   DateTime                @default(now()) @map("created_at")
-  updatedAt                   DateTime                @updatedAt @map("updated_at")
+  createdAt                   DateTime                @default(now())
+  updatedAt                   DateTime                @updatedAt
 
   case                        Case                    @relation(fields: [caseId], references: [id], onDelete: Cascade)
   contract                    CaseCommercialContract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
@@ -841,51 +695,55 @@ model RefinementRequest {
   @@unique([caseId, sequenceNumber])
   @@index([caseId])
   @@index([contractId])
-  @@map("refinement_requests")
 }
 
 // ============================================================================
 // 21. SOLICITAÇÕES OPERACIONAIS DO TRATAMENTO (OS: Pedido Inicial, 2ª Leva, Refinamento)
 // ============================================================================
 model ServiceOrder {
-  id                     String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId                 String             @map("case_id") @db.Uuid
-  orderNumber            String             @unique @map("order_number") @db.VarChar(50)
-  sequenceNumber         Int                @default(1) @map("sequence_number")
-  type                   String             @db.VarChar(50)
-  status                 String             @default("RECEIVED") @db.VarChar(50)
+  id                     String             @id @default(uuid())
+  caseId                 String
+  orderNumber            String             @unique // Ex: "OS-2026-0001"
+  sequenceNumber         Int                @default(1)
+  type                   String             // INITIAL, SECOND_BATCH, REFINEMENT
+  status                 String             @default("RECEIVED")
+  // INITIAL/REFINEMENT: DRAFT, RECEIVED, IN_REVIEW, PENDING_DOCS, DOCS_VERIFIED, IN_PLANNING, SETUP_READY, WAITING_APPROVAL, WAITING_PAYMENT, RELEASED_FOR_PRODUCTION, IN_PRODUCTION, READY_TO_SHIP, SHIPPED, DELIVERED, CANCELLED
+  // SECOND_BATCH: SCHEDULED, RELEASED_FOR_PRODUCTION, IN_PRODUCTION, READY_TO_SHIP, SHIPPED, DELIVERED, CANCELLED
 
-  title                  String             @db.VarChar(255)
-  alignerRangeStart      Int?               @map("aligner_range_start")
-  alignerRangeEnd        Int?               @map("aligner_range_end")
-  requiresNewBudget      Boolean            @default(true) @map("requires_new_budget")
+  title                  String
+  alignerRangeStart      Int?
+  alignerRangeEnd        Int?
+  requiresNewBudget      Boolean            @default(true)
 
-  nemoStatus             String             @default("PENDING") @map("nemo_status") @db.VarChar(50)
-  nemoCaseId             String?            @map("nemo_case_id") @db.VarChar(100)
-  nemoInsertedAt         DateTime?          @map("nemo_inserted_at")
-  nemoInsertedById       String?            @map("nemo_inserted_by_id") @db.Uuid
-  nemoNotes              String?            @map("nemo_notes") @db.Text
+  // Marco Operacional Nemo / NemoCast (B-INT01 Prioridade 1)
+  nemoStatus             String             @default("PENDING") // NOT_REQUIRED, PENDING, INSERTED, ERROR
+  nemoCaseId             String?
+  nemoInsertedAt         DateTime?
+  nemoInsertedById       String?
+  nemoNotes              String?
 
-  docsVerifiedAt         DateTime?          @map("docs_verified_at")
-  docsVerifiedById       String?            @map("docs_verified_by_id") @db.Uuid
-  docsPendingReason      String?            @map("docs_pending_reason") @db.Text
-  productionReleasedAt   DateTime?          @map("production_released_at")
-  productionReleasedById String?            @map("production_released_by_id") @db.Uuid
+  // Conferência Documental & Liberação Técnica
+  docsVerifiedAt         DateTime?
+  docsVerifiedById       String?
+  docsPendingReason      String?
+  productionReleasedAt   DateTime?
+  productionReleasedById String?
 
-  receivedAt             DateTime?          @map("received_at")
-  setupDueAt             DateTime?          @map("setup_due_at")
-  setupSentAt            DateTime?          @map("setup_sent_at")
-  approvedAt             DateTime?          @map("approved_at")
-  productionDueAt        DateTime?          @map("production_due_at")
-  scheduledPrepAt        DateTime?          @map("scheduled_prep_at")
-  completedAt            DateTime?          @map("completed_at")
+  // Prazos Operacionais (SLAs da Matriz v2.0)
+  receivedAt             DateTime?
+  setupDueAt             DateTime?
+  setupSentAt            DateTime?
+  approvedAt             DateTime?
+  productionDueAt        DateTime?
+  scheduledPrepAt        DateTime?
+  completedAt            DateTime?
 
-  refinementRequestId    String?            @map("refinement_request_id") @db.Uuid
-  requestedById          String?            @map("requested_by_id") @db.Uuid
-  notes                  String?            @db.Text
+  refinementRequestId    String?
+  requestedById          String?
+  notes                  String?
 
-  createdAt              DateTime           @default(now()) @map("created_at")
-  updatedAt              DateTime           @updatedAt @map("updated_at")
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
 
   case                   Case               @relation(fields: [caseId], references: [id], onDelete: Cascade)
   refinementRequest      RefinementRequest? @relation(fields: [refinementRequestId], references: [id], onDelete: SetNull)
@@ -898,24 +756,23 @@ model ServiceOrder {
 
   @@index([caseId])
   @@index([type, status])
-  @@map("service_orders")
 }
 
 // ============================================================================
 // 22. MARCOS DE COMUNICAÇÃO & EVENTOS OPERACIONAIS (WhatsApp, Portal e Lab)
 // ============================================================================
 model OperationalEvent {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caseId          String        @map("case_id") @db.Uuid
-  serviceOrderId  String?       @map("service_order_id") @db.Uuid
-  eventType       String        @map("event_type") @db.VarChar(80)
-  channel         String        @default("PORTAL") @db.VarChar(50)
-  summary         String        @db.VarChar(500)
-  details         String?       @db.Text
-  isInternalOnly  Boolean       @default(false) @map("is_internal_only")
-  recordedById    String        @map("recorded_by_id") @db.Uuid
-  occurredAt      DateTime      @default(now()) @map("occurred_at")
-  createdAt       DateTime      @default(now()) @map("created_at")
+  id              String        @id @default(uuid())
+  caseId          String
+  serviceOrderId  String?
+  eventType       String        // SETUP_SENT, BUDGET_SENT, CLIENT_APPROVAL_RECORDED, DOCS_ISSUE_REPORTED, NEMO_UPDATED, SECOND_BATCH_TRIGGERED, SHIPMENT_NOTIFIED, COMMERCIAL_NOTE
+  channel         String        @default("PORTAL") // WHATSAPP, PORTAL, PHONE, EMAIL, INTERNAL
+  summary         String
+  details         String?
+  isInternalOnly  Boolean       @default(false)
+  recordedById    String
+  occurredAt      DateTime      @default(now())
+  createdAt       DateTime      @default(now())
 
   case            Case          @relation(fields: [caseId], references: [id], onDelete: Cascade)
   serviceOrder    ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
@@ -923,31 +780,30 @@ model OperationalEvent {
 
   @@index([caseId])
   @@index([serviceOrderId])
-  @@map("operational_events")
 }
 
 // ============================================================================
 // 23. VÍNCULOS COM SISTEMAS EXTERNOS DESACOPLADOS (B-INT01 — Ficha 360°)
 // ============================================================================
 model ExternalSystemLink {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId  String        @map("organization_id") @db.Uuid
-  patientId       String?       @map("patient_id") @db.Uuid
-  caseId          String?       @map("case_id") @db.Uuid
-  serviceOrderId  String?       @map("service_order_id") @db.Uuid
+  id              String        @id @default(uuid())
+  organizationId  String
+  patientId       String?
+  caseId          String?
+  serviceOrderId  String?
 
-  entityType      String        @map("entity_type") @db.VarChar(50)
-  provider        String        @db.VarChar(80)
-  externalId      String        @map("external_id") @db.VarChar(255)
-  secondaryCode   String?       @map("secondary_code") @db.VarChar(255)
-  externalUrl     String?       @map("external_url") @db.VarChar(1000)
-  syncStatus      String        @default("LINKED") @map("sync_status") @db.VarChar(50)
-  metadataJson    String?       @map("metadata_json") @db.Text
-  lastSyncedAt    DateTime?     @map("last_synced_at")
-  createdById     String?       @map("created_by_id") @db.Uuid
+  entityType      String        // PATIENT, TREATMENT, SERVICE_ORDER, SHIPMENT, DOCUMENTATION, CONTRACT
+  provider        String        // NEMO, CLINICORP, SIMPLES_DENTAL, DENTAL_OFFICE, CORREIOS, MELHOR_ENVIO, LOGGI, WHATSAPP, ITERO, MEDIT_LINK, SHAPES_3, IDOC, OTHER
+  externalId      String
+  secondaryCode   String?
+  externalUrl     String?
+  syncStatus      String        @default("LINKED") // MANUAL, LINKED, SYNCED, PENDING, ERROR
+  metadataJson    String?       // JSON string enxuto (ex: agenda, operador, observação de sync)
+  lastSyncedAt    DateTime?
+  createdById     String?
 
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   patient         Patient?      @relation(fields: [patientId], references: [id], onDelete: Cascade)
@@ -959,5 +815,4 @@ model ExternalSystemLink {
   @@index([patientId])
   @@index([caseId])
   @@index([serviceOrderId])
-  @@map("external_system_links")
 }
