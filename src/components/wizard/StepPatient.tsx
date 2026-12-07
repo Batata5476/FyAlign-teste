@@ -18,6 +18,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { PatientFormData } from './types';
+import { formatBrazilPhone } from '@/lib/format/phone';
 
 interface PatientOption {
   id: string;
@@ -734,11 +735,18 @@ export function StepPatient({
                 <div style={{ position: 'relative' }}>
                   <Phone size={16} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={15}
                     required
                     placeholder="(XX) XXXXX-XXXX"
                     value={newPatient.phone}
-                    onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
+                    onChange={(e) =>
+                      setNewPatient({
+                        ...newPatient,
+                        phone: formatBrazilPhone(e.target.value),
+                      })
+                    }
                     style={{
                       width: '100%',
                       padding: '11px 14px 11px 38px',

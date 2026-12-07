@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Users, UserPlus, Search, FolderPlus, ArrowUpRight, Link2, Check, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { FyAlignArc } from '@/components/visual/FyAlignArc';
+import { formatBrazilPhone } from '@/lib/format/phone';
 
 export default function PatientsPage() {
   const router = useRouter();
@@ -327,11 +328,13 @@ export default function PatientsPage() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    maxLength={15}
                     required
                     className="form-input"
                     placeholder="(11) 98765-4321"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(formatBrazilPhone(e.target.value))}
                   />
                 </div>
 
