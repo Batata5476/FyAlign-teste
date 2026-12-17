@@ -20,7 +20,6 @@ import { FileSlotInfo } from './types';
 import { validateFileForSlot } from '@/lib/storage/validator';
 import { uploadFileToPresignedUrl } from '@/lib/storage/clientUpload';
 import { SlotSchematicDrawing } from './SlotSchematicDrawing';
-import { STLModalViewer } from '@/components/viewer3d/STLModalViewer';
 
 interface ClinicalFileSlotProps {
   caseId: string | null;
@@ -537,7 +536,7 @@ export function ClinicalFileSlot({
                     }}
                   >
                     <Box size={13} />
-                    <span>Visualizador 3D Interativo</span>
+                    <span>Detalhes do Scan 3D</span>
                   </button>
                 </div>
               ) : (
@@ -905,7 +904,7 @@ export function ClinicalFileSlot({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div>
                 <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
-                  Visualizador 3D: #{slotInfo.slotNumber} — {slotInfo.title}
+                  Arquivo 3D: #{slotInfo.slotNumber} — {slotInfo.title}
                 </h4>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {slotInfo.originalFileName} ({formatFileSize(slotInfo.fileSizeBytes)})
@@ -926,14 +925,34 @@ export function ClinicalFileSlot({
               </button>
             </div>
 
-            <STLModalViewer
-              slotNumber={slotInfo.slotNumber}
-              fileName={slotInfo.originalFileName}
-              fileSizeBytes={slotInfo.fileSizeBytes}
-              fileUrl={caseId && slotInfo.fileId ? `/api/cases/${caseId}/files/${slotInfo.fileId}` : undefined}
-              fileBlob={selectedFileObj || undefined}
-              isUpper={slotInfo.slotNumber !== 12}
-            />
+            <div
+              style={{
+                padding: '32px 24px',
+                borderRadius: '10px',
+                background: 'var(--btn-ghost-bg)',
+                border: '1px solid var(--border-subtle)',
+                textAlign: 'center',
+              }}
+            >
+              <Box size={44} color="var(--cyan-primary)" style={{ margin: '0 auto 12px' }} />
+              <p style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--text-main)', margin: '0 0 6px' }}>
+                Escaneamento Intraoral 3D Armazenado
+              </p>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 16px' }}>
+                Este arquivo 3D (.STL / .PLY / .OBJ) está validado para envio ao planejamento externo (Nemo3D ou plataforma integrada).
+              </p>
+              {caseId && slotInfo.fileId && (
+                <a
+                  href={`/api/cases/${caseId}/files/${slotInfo.fileId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                  style={{ fontSize: '0.84rem', padding: '9px 16px' }}
+                >
+                  Baixar Arquivo 3D
+                </a>
+              )}
+            </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
               <button
@@ -942,7 +961,7 @@ export function ClinicalFileSlot({
                 className="btn-secondary"
                 style={{ fontSize: '0.84rem' }}
               >
-                Fechar Visualizador 3D
+                Fechar
               </button>
             </div>
           </div>

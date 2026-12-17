@@ -1,14 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/auth/guard';
 import { hasPermission } from '@/lib/auth/rbac';
 import { formatPatientCode } from '@/lib/patient360/overview-aggregator';
-import { uploadBufferToStorage } from '@/lib/storage/s3';
-import { validate3DMeshBuffer } from '@/lib/storage/validator';
-import { parseStageFileName, analyzeStageFiles } from '@/lib/three/stageParser';
+import {
+  publishExternalSetupSchema,
+  validateAndNormalizeExternalViewerUrl,
+  sanitizeUrlForAudit,
+  getExternalPlatformLabel,
+} from '@/lib/setup/externalPlanning';
+
+function safeJsonArray(raw: string | null | undefined): any[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function serializeSetup(setup: any) {
+  return {
+    id: setup.id,
+    caseId: setup.caseId,
+    versionNumber: setup.versionNumber,
+    status: setup.status,
+    upperAlignersCount: setup.upperAlignersCount,
+    lowerAlignersCount: setup.lowerAlignersCount,
+    externalPlatform: setup.externalPlatform || null,
+    externalPlatformName: setup.externalPlatformName || null,
+    externalPlatformLabel: getExternalPlatformLabel(
+      setup.externalPlatform,
+      setup.externalPlatformName
+    ),
+    externalViewerUrl: setup.externalViewerUrl || null,
+    externalPublishedAt: setup.externalPublishedAt || setup.createdAt,
+    externalPublishedById: setup.externalPublishedById || null,
+    externalPublishedBy: setup.externalPublishedBy || null,
+    iprSchedule: safeJsonArray(setup.iprSchedule),
+    attachmentSchedule: safeJsonArray(setup.attachmentSchedule),
+    plannerComments: setup.plannerComments || null,
+    approvedByDoctorId: setup.approvedByDoctorId || null,
+    approvedByDoctor: setup.approvedByDoctor || null,
+    approvedAt: setup.approvedAt || null,
+    createdAt: setup.createdAt,
+  };
+}
 
 export async function GET(
   req: NextRequest,
@@ -43,11 +82,11 @@ export async function GET(
       setups: {
         orderBy: { versionNumber: 'desc' },
         include: {
-          stages: {
-            orderBy: { stageIndex: 'asc' },
-          },
           approvedByDoctor: {
             select: { fullName: true, professionalIdCro: true },
+          },
+          externalPublishedBy: {
+            select: { id: true, fullName: true },
           },
         },
       },
@@ -55,29 +94,8 @@ export async function GET(
   });
 
   if (!clinicalCase) {
-    return NextResponse.json({ error: 'Caso não encontrado' }, { status: 404 });
+    return NextResponse.json({ error: 'Caso não encontrado.' }, { status: 404 });
   }
-
-  // Mapear setups resolvendo URLs temporárias dos modelos para cada estágio
-  const enrichedSetups = clinicalCase.setups.map((setup: any) => ({
-    ...setup,
-    iprSchedule: setup.iprSchedule ? JSON.parse(setup.iprSchedule) : [],
-    attachmentSchedule: setup.attachmentSchedule ? JSON.parse(setup.attachmentSchedule) : [],
-    stages: setup.stages.map((st: any) => ({
-      id: st.id,
-      stageNumber: st.stageIndex,
-      stageIndex: st.stageIndex,
-      upperStorageKey: st.upperMeshStorageKey,
-      lowerStorageKey: st.lowerMeshStorageKey,
-      upperModelUrl: st.upperMeshStorageKey
-        ? `/api/cases/${caseId}/stages/${st.id}/mesh?arch=upper`
-        : undefined,
-      lowerModelUrl: st.lowerMeshStorageKey
-        ? `/api/cases/${caseId}/stages/${st.id}/mesh?arch=lower`
-        : undefined,
-      movements: st.toothTransformMatrices ? JSON.parse(st.toothTransformMatrices) : undefined,
-    })),
-  }));
 
   const sanitizedPatient = canReadPatient
     ? {
@@ -98,286 +116,303 @@ export async function GET(
         piiMinimized: true,
       };
 
-  return NextResponse.json({
-    caseId,
-    caseCode: clinicalCase.caseCode,
-    patient: sanitizedPatient,
-    doctor: clinicalCase.doctor,
-    setups: enrichedSetups,
-    activeSetup: enrichedSetups[0] || null,
-  });
+  return NextResponse.json(
+    {
+      caseId: clinicalCase.id,
+      caseCode: clinicalCase.caseCode,
+      status: clinicalCase.status,
+      patient: sanitizedPatient,
+      doctor: clinicalCase.doctor,
+      setups: clinicalCase.setups.map(serializeSetup),
+    },
+    {
+      headers: {
+        'Cache-Control': 'private, no-store, max-age=0',
+      },
+    }
+  );
 }
 
+/**
+ * POST /api/cases/:id/setups
+ * Publica uma NOVA versão imutável de Setup Virtual vinculada a um link externo HTTPS
+ * (Nemo3D ou plataforma personalizada).
+ *
+ * - Não aceita upload de arquivos STL (rejeita multipart/form-data com HTTP 415).
+ * - Não realiza fetch server-side da URL (proteção contra SSRF).
+ * - Sempre cria nova versão (versionNumber + 1), preservando o histórico integral.
+ */
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const caseId = params.id;
 
-  const auth = await authorize(req, {
+  // Guard Central: aceita SETUP_PUBLISH ou SETUP_CREATE com escopo do caso
+  let auth = await authorize(req, {
     permission: 'SETUP_PUBLISH',
     resource: { type: 'CASE', id: caseId },
   });
 
   if (!auth.authorized) {
-    return auth.response;
+    const fallbackAuth = await authorize(req, {
+      permission: 'SETUP_CREATE',
+      resource: { type: 'CASE', id: caseId },
+    });
+    if (!fallbackAuth.authorized) {
+      return auth.response;
+    }
+    auth = fallbackAuth;
   }
 
   const sessionUser = auth.user;
 
-  const clinicalCase = await prisma.case.findUnique({
+  // Bloqueia expressamente qualquer tentativa de upload multipart/STL no novo fluxo
+  const contentType = (req.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('multipart/form-data') || contentType.includes('application/octet-stream')) {
+    return NextResponse.json(
+      {
+        error:
+          'Upload de arquivos STL para setups foi descontinuado. Publique o planejamento informando o link HTTPS externo (Nemo3D ou plataforma personalizada) em formato JSON.',
+        code: 'STL_SETUP_UPLOAD_DISCONTINUED',
+      },
+      { status: 415 }
+    );
+  }
+
+  const existingCase = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { setups: true },
+    select: { id: true },
   });
 
-  if (!clinicalCase) {
-    return NextResponse.json({ error: 'Caso não encontrado' }, { status: 404 });
+  if (!existingCase) {
+    return NextResponse.json({ error: 'Caso não encontrado.' }, { status: 404 });
   }
 
   try {
-    const contentType = req.headers.get('content-type') || '';
-    const highestVersion = clinicalCase.setups.reduce(
-      (max: number, s: { versionNumber: number }) => (s.versionNumber > max ? s.versionNumber : max),
-      0
-    );
-    const nextVersion = highestVersion + 1;
+    const rawBody = await req.json();
 
-    let upperAlignersCount = 14;
-    let lowerAlignersCount = 14;
-    let iprScheduleData: any = null;
-    let attachmentScheduleData: any = null;
-    let plannerComments = `Planejamento ortodôntico Setup v${nextVersion}`;
-    const stagesToCreate: Array<{
-      stageIndex: number;
-      upperStorageKey?: string | null;
-      lowerStorageKey?: string | null;
-      toothTransformMatrices?: string | null;
-    }> = [];
+    // Bloqueia tentativas de injetar arquivos/stages binários legados via JSON
+    if (Array.isArray(rawBody?.stages) && rawBody.stages.length > 0) {
+      return NextResponse.json(
+        {
+          error:
+            'Publicação baseada em malhas/estágios STL foi descontinuada. Informe externalPlatform e externalViewerUrl (HTTPS).',
+          code: 'STL_SETUP_UPLOAD_DISCONTINUED',
+        },
+        { status: 400 }
+      );
+    }
 
-    // 1. Processamento via FormData (Multi-STL Drag-and-Drop do Planner)
-    if (contentType.includes('multipart/form-data')) {
-      const formData = await req.formData();
-      const rawFiles: File[] = [];
+    const input = publishExternalSetupSchema.parse(rawBody);
+    const urlCheck = validateAndNormalizeExternalViewerUrl(input.externalViewerUrl);
+    if (!urlCheck.valid || !urlCheck.normalizedUrl) {
+      return NextResponse.json(
+        { error: urlCheck.error || 'Link HTTPS do planejamento inválido.' },
+        { status: 400 }
+      );
+    }
 
-      formData.forEach((value) => {
-        if (value instanceof File && value.name) {
-          rawFiles.push(value);
+    const normalizedUrl = urlCheck.normalizedUrl;
+    const platformName =
+      input.externalPlatform === 'OTHER'
+        ? (input.externalPlatformName || '').trim()
+        : null;
+    const platformLabel = getExternalPlatformLabel(input.externalPlatform, platformName);
+
+    const now = new Date();
+    const clientIp = req.ip || req.headers.get('x-forwarded-for') || '127.0.0.1';
+    const userAgent = req.headers.get('user-agent') || 'FyAlign/ExternalPlanning';
+    const sanitizedAuditUrl = sanitizeUrlForAudit(normalizedUrl);
+
+    // Transação com retentativa controlada em caso de colisão concorrente na restrição @@unique([caseId, versionNumber])
+    const MAX_VERSION_RETRIES = 4;
+    let createdSetup: any = null;
+    let assignedVersion = 1;
+
+    for (let attempt = 1; attempt <= MAX_VERSION_RETRIES; attempt++) {
+      try {
+        const txResult = await prisma.$transaction(async (tx) => {
+          const latest = await tx.setup.findFirst({
+            where: { caseId },
+            orderBy: { versionNumber: 'desc' },
+            select: { versionNumber: true },
+          });
+          const nextVersion = latest ? latest.versionNumber + 1 : 1;
+
+          // 1. Cria nova versão imutável do Setup (nunca sobrescreve versões anteriores)
+          const setup = await tx.setup.create({
+            data: {
+              caseId,
+              versionNumber: nextVersion,
+              status: 'PUBLISHED',
+              upperAlignersCount: input.upperAlignersCount,
+              lowerAlignersCount: input.lowerAlignersCount,
+              externalPlatform: input.externalPlatform,
+              externalPlatformName: platformName,
+              externalViewerUrl: normalizedUrl,
+              externalPublishedAt: now,
+              externalPublishedById: sessionUser.userId,
+              iprSchedule:
+                input.iprSchedule.length > 0 ? JSON.stringify(input.iprSchedule) : null,
+              attachmentSchedule:
+                input.attachmentSchedule.length > 0
+                  ? JSON.stringify(input.attachmentSchedule)
+                  : null,
+              plannerComments: input.plannerComments?.trim() || null,
+            },
+            include: {
+              approvedByDoctor: {
+                select: { fullName: true, professionalIdCro: true },
+              },
+              externalPublishedBy: {
+                select: { id: true, fullName: true },
+              },
+            },
+          });
+
+          // 2. Transiciona caso para WAITING_DOCTOR_APPROVAL
+          await tx.case.update({
+            where: { id: caseId },
+            data: {
+              status: 'WAITING_DOCTOR_APPROVAL',
+              assignedPlannerId: sessionUser.userId,
+            },
+          });
+
+          // 3. Atualiza marco setupSentAt da OS ativa (se existir) e grava evento operacional
+          const activeServiceOrder = await tx.serviceOrder.findFirst({
+            where: {
+              caseId,
+              type: { in: ['INITIAL', 'REFINEMENT'] },
+              status: { notIn: ['DELIVERED', 'CANCELLED'] },
+            },
+            orderBy: { sequenceNumber: 'desc' },
+          });
+
+          if (activeServiceOrder) {
+            await tx.serviceOrder.update({
+              where: { id: activeServiceOrder.id },
+              data: {
+                setupSentAt: activeServiceOrder.setupSentAt || now,
+                status:
+                  activeServiceOrder.status === 'RECEIVED' ||
+                  activeServiceOrder.status === 'IN_PLANNING'
+                    ? 'WAITING_APPROVAL'
+                    : activeServiceOrder.status,
+              },
+            });
+          }
+
+          await tx.operationalEvent.create({
+            data: {
+              caseId,
+              serviceOrderId: activeServiceOrder?.id || null,
+              eventType: 'SETUP_PUBLISHED',
+              channel: 'PORTAL',
+              summary: `Setup v${nextVersion} publicado via ${platformLabel} (${input.upperAlignersCount} sup / ${input.lowerAlignersCount} inf)`,
+              details: null,
+              isInternalOnly: false,
+              recordedById: sessionUser.userId,
+              occurredAt: now,
+            },
+          });
+
+          // 4. Trilha de Auditoria SEM tokens/query parameters da URL
+          await tx.auditLog.create({
+            data: {
+              caseId,
+              userId: sessionUser.userId,
+              organizationId: sessionUser.organizationId,
+              membershipId: sessionUser.activeMembershipId,
+              action: 'SETUP_PUBLISHED_EXTERNAL',
+              entityAffected: 'Setup',
+              payloadDiff: JSON.stringify({
+                setupId: setup.id,
+                versionNumber: nextVersion,
+                externalPlatform: input.externalPlatform,
+                externalPlatformName: platformName,
+                externalViewerOriginPath: sanitizedAuditUrl,
+                upperAlignersCount: input.upperAlignersCount,
+                lowerAlignersCount: input.lowerAlignersCount,
+                iprItemsCount: input.iprSchedule.length,
+                attachmentItemsCount: input.attachmentSchedule.length,
+              }),
+              ipAddress: clientIp,
+              userAgent,
+            },
+          });
+
+          return { setup, nextVersion };
+        });
+
+        createdSetup = txResult.setup;
+        assignedVersion = txResult.nextVersion;
+        break;
+      } catch (txErr: any) {
+        const isUniqueConflict =
+          txErr?.code === 'P2002' ||
+          String(txErr?.message || '').includes('UNIQUE constraint failed');
+        if (isUniqueConflict && attempt < MAX_VERSION_RETRIES) {
+          continue;
         }
-      });
-
-      if (rawFiles.length === 0) {
-        return NextResponse.json(
-          { error: 'Nenhum arquivo STL foi enviado no formulário.' },
-          { status: 400 }
-        );
-      }
-
-      // Validação léxica e sequencial dos arquivos selecionados
-      const fileSummaries = rawFiles.map((f) => ({ name: f.name, size: f.size }));
-      const analysis = analyzeStageFiles(fileSummaries);
-
-      if (!analysis.isValid) {
-        return NextResponse.json(
-          {
-            error: `Validação dos arquivos de estágios falhou: ${analysis.errors.join(' | ')}`,
-            errors: analysis.errors,
-            unrecognizedFiles: analysis.unrecognizedFiles,
-            missingFiles: analysis.missingFiles,
-          },
-          { status: 400 }
-        );
-      }
-
-      const formComments = formData.get('plannerComments');
-      if (typeof formComments === 'string' && formComments.trim()) {
-        plannerComments = formComments.trim();
-      }
-
-      const formIpr = formData.get('iprSchedule');
-      if (typeof formIpr === 'string' && formIpr.trim()) {
-        try {
-          iprScheduleData = JSON.parse(formIpr);
-        } catch {}
-      }
-
-      const formAtt = formData.get('attachmentSchedule');
-      if (typeof formAtt === 'string' && formAtt.trim()) {
-        try {
-          attachmentScheduleData = JSON.parse(formAtt);
-        } catch {}
-      }
-
-      // Validação geométrica e gravação segura dos arquivos físicos no storage-vault
-      const stagesMap = new Map<number, { upperKey?: string; lowerKey?: string }>();
-
-      for (const file of rawFiles) {
-        const parsed = parseStageFileName(file.name, file.size);
-        if (!parsed) continue;
-
-        const arrayBuf = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuf);
-
-        // Validação estrita do cabeçalho e triângulos da malha 3D
-        const meshValidation = validate3DMeshBuffer(buffer, parsed.extension);
-        if (!meshValidation.valid) {
+        if (isUniqueConflict) {
           return NextResponse.json(
             {
-              error: `Arquivo ${file.name} possui geometria inválida ou corrompida: ${meshValidation.details}`,
+              error:
+                'Conflito de concorrência ao gerar a próxima versão do Setup. Tente novamente.',
+              code: 'SETUP_VERSION_CONFLICT',
             },
-            { status: 400 }
+            { status: 409 }
           );
         }
-
-        const anonymizedKey = `clinics/${clinicalCase.clinicId}/cases/${caseId}/setups/v${nextVersion}/stage_${parsed.stageNumber}_${parsed.arch.toLowerCase()}_${crypto.randomUUID()}${parsed.extension}`;
-        await uploadBufferToStorage(anonymizedKey, buffer, 'application/sla');
-
-        if (!stagesMap.has(parsed.stageNumber)) {
-          stagesMap.set(parsed.stageNumber, {});
-        }
-        const stageEntry = stagesMap.get(parsed.stageNumber)!;
-        if (parsed.arch === 'UPPER') {
-          stageEntry.upperKey = anonymizedKey;
-        } else {
-          stageEntry.lowerKey = anonymizedKey;
-        }
-      }
-
-      const sortedStageNums = Array.from(stagesMap.keys()).sort((a, b) => a - b);
-      const maxStageNum = sortedStageNums[sortedStageNums.length - 1] ?? 0;
-      upperAlignersCount = maxStageNum;
-      lowerAlignersCount = maxStageNum;
-
-      for (const stageNum of sortedStageNums) {
-        const entry = stagesMap.get(stageNum)!;
-        stagesToCreate.push({
-          stageIndex: stageNum,
-          upperStorageKey: entry.upperKey || null,
-          lowerStorageKey: entry.lowerKey || null,
-          toothTransformMatrices: null,
-        });
-      }
-    } else {
-      // 2. Processamento via JSON DTO
-      const body = await req.json();
-      upperAlignersCount = body.upperAlignersCount ?? 14;
-      lowerAlignersCount = body.lowerAlignersCount ?? 14;
-      iprScheduleData = body.iprSchedule || null;
-      attachmentScheduleData = body.attachmentSchedule || null;
-      if (body.plannerComments) plannerComments = body.plannerComments;
-
-      if (Array.isArray(body.stages) && body.stages.length > 0) {
-        for (const st of body.stages) {
-          stagesToCreate.push({
-            stageIndex: st.stageNumber ?? st.stageIndex ?? 0,
-            upperStorageKey: st.upperStorageKey || st.upperMeshStorageKey || null,
-            lowerStorageKey: st.lowerStorageKey || st.lowerMeshStorageKey || null,
-            toothTransformMatrices: st.movements ? JSON.stringify(st.movements) : null,
-          });
-        }
-      } else {
-        const totalStages = Math.max(body.stagesCount || 14, 1);
-        for (let i = 0; i <= totalStages; i++) {
-          stagesToCreate.push({
-            stageIndex: i,
-            upperStorageKey: null,
-            lowerStorageKey: null,
-            toothTransformMatrices: JSON.stringify({ progress: i / totalStages }),
-          });
-        }
+        throw txErr;
       }
     }
 
-    // Criar o Setup versionado com persistência exclusiva de storageKey
-    const newSetup = await prisma.setup.create({
-      data: {
-        caseId,
-        versionNumber: nextVersion,
-        status: 'PUBLISHED',
-        upperAlignersCount,
-        lowerAlignersCount,
-        iprSchedule: typeof iprScheduleData === 'object' && iprScheduleData !== null ? JSON.stringify(iprScheduleData) : iprScheduleData,
-        attachmentSchedule: typeof attachmentScheduleData === 'object' && attachmentScheduleData !== null ? JSON.stringify(attachmentScheduleData) : attachmentScheduleData,
-        plannerComments,
+    return NextResponse.json(
+      {
+        message: `Setup Virtual v${assignedVersion} (${platformLabel}) publicado com sucesso.`,
+        setup: serializeSetup(createdSetup),
       },
-    });
-
-    // Criar registros atômicos de SetupStage com referências seguras
-    for (const st of stagesToCreate) {
-      await prisma.setupStage.create({
-        data: {
-          setupId: newSetup.id,
-          stageIndex: st.stageIndex,
-          upperMeshStorageKey: st.upperStorageKey,
-          lowerMeshStorageKey: st.lowerStorageKey,
-          toothTransformMatrices: st.toothTransformMatrices,
-        },
-      });
-    }
-
-    // Transicionar status do caso para AGUARDANDO APROVAÇÃO DO DOUTOR
-    await prisma.case.update({
-      where: { id: caseId },
-      data: {
-        status: 'WAITING_DOCTOR_APPROVAL',
-        assignedPlannerId: sessionUser.userId,
-      },
-    });
-
-    // Trilha de auditoria
-    await prisma.auditLog.create({
-      data: {
-        caseId,
-        userId: sessionUser.userId,
-        action: 'SETUP_PUBLISHED',
-        entityAffected: 'Setup',
-        payloadDiff: JSON.stringify({
-          setupId: newSetup.id,
-          versionNumber: nextVersion,
-          stagesCount: stagesToCreate.length,
-          hasRealMeshes: stagesToCreate.some((s) => s.upperStorageKey || s.lowerStorageKey),
-        }),
-        ipAddress: req.ip || req.headers.get('x-forwarded-for') || '127.0.0.1',
-        userAgent: req.headers.get('user-agent') || 'FyAlign/CAD',
-      },
-    });
-
-    // Retornar o Setup completo enriquecido com URLs de streaming temporárias
-    const createdWithStages = await prisma.setup.findUnique({
-      where: { id: newSetup.id },
-      include: {
-        stages: { orderBy: { stageIndex: 'asc' } },
-        approvedByDoctor: { select: { fullName: true, professionalIdCro: true } },
-      },
-    });
-
-    const enrichedSetup = {
-      ...createdWithStages,
-      iprSchedule: createdWithStages?.iprSchedule ? JSON.parse(createdWithStages.iprSchedule) : [],
-      attachmentSchedule: createdWithStages?.attachmentSchedule ? JSON.parse(createdWithStages.attachmentSchedule) : [],
-      stages: createdWithStages?.stages.map((st: any) => ({
-        id: st.id,
-        stageNumber: st.stageIndex,
-        stageIndex: st.stageIndex,
-        upperStorageKey: st.upperMeshStorageKey,
-        lowerStorageKey: st.lowerMeshStorageKey,
-        upperModelUrl: st.upperMeshStorageKey
-          ? `/api/cases/${caseId}/stages/${st.id}/mesh?arch=upper`
-          : undefined,
-        lowerModelUrl: st.lowerMeshStorageKey
-          ? `/api/cases/${caseId}/stages/${st.id}/mesh?arch=lower`
-          : undefined,
-        movements: st.toothTransformMatrices ? JSON.parse(st.toothTransformMatrices) : undefined,
-      })) || [],
-    };
-
-    return NextResponse.json({
-      success: true,
-      message: `Setup virtual v${nextVersion} publicado com sucesso!`,
-      setup: enrichedSetup,
-    });
+      { status: 201 }
+    );
   } catch (error: any) {
-    console.error('Erro ao publicar setup virtual:', error);
-    return NextResponse.json({ error: error.message || 'Erro ao publicar setup' }, { status: 500 });
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: error.errors[0]?.message || 'Dados do planejamento inválidos.' },
+        { status: 400 }
+      );
+    }
+    console.error('Erro ao publicar setup externo:', error);
+    return NextResponse.json(
+      { error: error.message || 'Erro ao publicar setup virtual.' },
+      { status: 500 }
+    );
   }
 }
 
+/**
+ * Imutabilidade de versões publicadas: links não podem ser alterados silenciosamente.
+ */
+export async function PUT() {
+  return NextResponse.json(
+    {
+      error:
+        'Setups publicados são imutáveis. Para alterar o link ou dados técnicos do planejamento, publique uma nova versão via POST.',
+      code: 'SETUP_IMMUTABLE_VERSIONING',
+    },
+    { status: 405 }
+  );
+}
+
+export async function PATCH() {
+  return NextResponse.json(
+    {
+      error:
+        'Setups publicados são imutáveis. Para alterar o link ou dados técnicos do planejamento, publique uma nova versão via POST.',
+      code: 'SETUP_IMMUTABLE_VERSIONING',
+    },
+    { status: 405 }
+  );
+}

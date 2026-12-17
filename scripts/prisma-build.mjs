@@ -61,6 +61,7 @@ const schemaPath = isPostgres
 
 const childEnv = {
   ...process.env,
+  PRISMA_BUILD_PROVIDER: isPostgres ? 'postgresql' : 'sqlite',
   ...(isPostgres
     ? {
         DATABASE_URL: pooledUrl,
@@ -99,6 +100,8 @@ const hasMigrations =
 if (isPostgres && hasMigrations) {
   run(`npx prisma migrate deploy --schema=${schemaPath}`);
 } else {
+  // Pre-flight seguro: verifica duplicatas e aplica índice único aditivo antes do db push
+  run('npx tsx scripts/ensure-setup-unique-index.ts');
   // Sem --accept-data-loss: qualquer alteração destrutiva falha de forma segura antes de apagar dados
   run(`npx prisma db push --schema=${schemaPath}`);
 }

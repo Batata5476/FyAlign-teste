@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { SlotSpecification } from '@/lib/storage/validator';
 import { uploadFileToPresignedUrl } from '@/lib/storage/clientUpload';
-import { STLModalViewer } from '@/components/viewer3d/STLModalViewer';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 interface FileCardProps {
@@ -473,14 +472,27 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
                   style={{ maxWidth: '100%', maxHeight: '400px', objectFit: 'contain' }}
                 />
               ) : is3D ? (
-                <STLModalViewer
-                  slotNumber={slot.slotNumber}
-                  fileName={slot.file?.originalFileName || selectedFile?.name}
-                  fileSizeBytes={slot.file?.fileSizeBytes || selectedFile?.size}
-                  fileUrl={slot.file?.id ? `/api/cases/${caseId}/files/${slot.file.id}` : undefined}
-                  fileBlob={selectedFile || undefined}
-                  isUpper={slot.slotNumber !== 12}
-                />
+                <div style={{ textAlign: 'center', padding: '32px' }}>
+                  <Box size={48} color="var(--cyan-primary)" style={{ margin: '0 auto 12px' }} />
+                  <p style={{ fontWeight: 700, color: 'var(--text-main)', margin: '0 0 6px' }}>
+                    Escaneamento 3D Armazenado
+                  </p>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 14px' }}>
+                    {slot.file?.originalFileName || selectedFile?.name} ·{' '}
+                    {formatSize(slot.file?.fileSizeBytes || selectedFile?.size)}
+                  </p>
+                  {slot.file?.id && (
+                    <a
+                      href={`/api/cases/${caseId}/files/${slot.file.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                      style={{ fontSize: '0.82rem', padding: '8px 14px' }}
+                    >
+                      Baixar arquivo 3D (.STL / .PLY / .OBJ)
+                    </a>
+                  )}
+                </div>
               ) : (
                 <div style={{ textAlign: 'center', padding: '32px' }}>
                   <ImageIcon size={48} color="var(--blue-vibrant)" style={{ margin: '0 auto 12px' }} />
@@ -504,7 +516,7 @@ export function FileCard({ slot, caseId, onFileUploaded, onFileDeleted }: FileCa
                   style={{ fontSize: '0.82rem', padding: '8px 16px' }}
                 >
                   <Box size={14} />
-                  <span>Abrir Visualizador 3D do Setup →</span>
+                  <span>Abrir Setup Virtual →</span>
                 </button>
               ) : <div />}
 

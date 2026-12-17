@@ -65,6 +65,7 @@ model User {
   casesAsPlanner      Case[]           @relation("PlannerCases")
   uploadedFiles       CaseFile[]
   approvedSetups      Setup[]          @relation("ApprovedSetups")
+  publishedSetups     Setup[]          @relation("PublishedSetups")
   messages            CaseMessage[]
   auditLogs           AuditLog[]
 
@@ -307,24 +308,35 @@ model CaseFile {
 // 9. SETUP VIRTUAL 3D
 // ============================================================================
 model Setup {
-  id                  String       @id @default(uuid())
-  caseId              String
-  versionNumber       Int          @default(1)
-  status              String       @default("DRAFT") // DRAFT, PUBLISHED, REJECTED, APPROVED
-  upperAlignersCount  Int          @default(0)
-  lowerAlignersCount  Int          @default(0)
-  modelStorageUrl     String?
-  iprSchedule         String?      // JSON string
-  attachmentSchedule  String?      // JSON string
-  plannerComments     String?
-  approvedByDoctorId  String?
-  approvedAt          DateTime?
-  approvalIpAddress   String?
-  createdAt           DateTime     @default(now())
+  id                    String       @id @default(uuid())
+  caseId                String
+  versionNumber         Int          @default(1)
+  status                String       @default("DRAFT") // DRAFT, PUBLISHED, REJECTED, APPROVED
+  upperAlignersCount    Int          @default(0)
+  lowerAlignersCount    Int          @default(0)
+  modelStorageUrl       String?
+  iprSchedule           String?      // JSON string
+  attachmentSchedule    String?      // JSON string
+  plannerComments       String?
 
-  case                Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  approvedByDoctor    User?        @relation("ApprovedSetups", fields: [approvedByDoctorId], references: [id])
-  stages              SetupStage[]
+  // Integração Externa de Planejamento (FyAlign External Planning)
+  externalPlatform      String?      // NEMO3D | OTHER
+  externalPlatformName  String?      // Nome personalizado quando externalPlatform === 'OTHER'
+  externalViewerUrl     String?      // URL HTTPS validada do planejamento externo
+  externalPublishedAt   DateTime?
+  externalPublishedById String?
+
+  approvedByDoctorId    String?
+  approvedAt            DateTime?
+  approvalIpAddress     String?
+  createdAt             DateTime     @default(now())
+
+  case                  Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  approvedByDoctor      User?        @relation("ApprovedSetups", fields: [approvedByDoctorId], references: [id])
+  externalPublishedBy   User?        @relation("PublishedSetups", fields: [externalPublishedById], references: [id], onDelete: SetNull)
+  stages                SetupStage[]
+
+  @@unique([caseId, versionNumber])
 }
 
 model SetupStage {

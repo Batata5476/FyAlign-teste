@@ -43,6 +43,13 @@ export async function POST(
     );
   }
 
+  if (targetSetup.status === 'REJECTED') {
+    return NextResponse.json(
+      { error: 'Este setup já recebeu solicitação de ajustes anteriormente.' },
+      { status: 400 }
+    );
+  }
+
   try {
     const body = await req.json();
     const { rejectionReason, requestedAdjustments } = rejectSchema.parse(body);
@@ -81,6 +88,20 @@ export async function POST(
         content: messageContent,
         mentionedTeethFdi: detectedFdi.length > 0 ? JSON.stringify(detectedFdi) : null,
         isInternalLabOnly: false,
+      },
+    });
+
+    // 3.1 Registrar evento operacional na linha do tempo da Ficha 360°
+    await prisma.operationalEvent.create({
+      data: {
+        caseId,
+        eventType: 'SETUP_REJECTED',
+        channel: 'PORTAL',
+        summary: `Ajustes solicitados no Setup v${targetSetup.versionNumber} por ${sessionUser.fullName}`,
+        details: rejectionReason,
+        isInternalOnly: false,
+        recordedById: sessionUser.userId,
+        occurredAt: now,
       },
     });
 

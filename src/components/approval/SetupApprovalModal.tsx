@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import {
+  SETUP_APPROVAL_DECLARATION_TEXT,
+  SETUP_APPROVAL_DECLARATION_VERSION,
+} from '@/lib/setup/externalPlanning';
 
 interface SetupApprovalModalProps {
   isOpen: boolean;
@@ -36,6 +40,12 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Vincula a confirmação exclusivamente à versão específica exibida (nunca reaproveita entre versões)
+  useEffect(() => {
+    setAcceptTerms(false);
+    setErrorMsg(null);
+  }, [setupId, setupVersion, isOpen, mode]);
+
   if (!isOpen) return null;
 
   const handleApprove = async () => {
@@ -52,6 +62,10 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           professionalAcceptance: true,
+          acceptedSetupId: setupId,
+          acceptedVersionNumber: setupVersion,
+          declarationVersion: SETUP_APPROVAL_DECLARATION_VERSION,
+          declarationText: SETUP_APPROVAL_DECLARATION_TEXT,
           clinicalNotes: notes,
         }),
       });
@@ -134,20 +148,27 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
               </div>
 
               <div className="alert-legal">
-                ⚠️ <strong>Atenção (RN-03):</strong> Ao aprovar este setup virtual, o planejamento torna-se
-                imutável e a Ordem de Produção (OP) é emitida imediatamente para a termoformagem e corte a laser.
+                ⚠️ <strong>Atenção (RN-03):</strong> Ao aprovar este Setup Virtual, esta versão será
+                considerada imutável e uma Ordem de Produção (OP) será emitida automaticamente para o
+                laboratório.
               </div>
 
-              <label className="checkbox-legal">
-                <input
-                  type="checkbox"
-                  checked={acceptTerms}
-                  onChange={(e) => setAcceptTerms(e.target.checked)}
-                />
-                <span>
-                  Declaro que revisei a cinemática 3D, mapa de contatos e cronograma de IPR e aprovo este plano como profissional responsável habilitado perante o CRO (RN-02).
-                </span>
-              </label>
+              <div className="declaration-box">
+                <div className="declaration-title">
+                  Declaração de responsabilidade profissional
+                </div>
+                <label className="checkbox-legal">
+                  <input
+                    type="checkbox"
+                    checked={acceptTerms}
+                    onChange={(e) => setAcceptTerms(e.target.checked)}
+                  />
+                  <span>{SETUP_APPROVAL_DECLARATION_TEXT}</span>
+                </label>
+                <div className="declaration-binding">
+                  Confirmação obrigatória e auditável vinculada exclusivamente ao Setup v{setupVersion}.
+                </div>
+              </div>
 
               <div className="notes-field">
                 <label>Instruções ou observações finais para o laboratório (opcional):</label>
@@ -164,10 +185,10 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
 
             <div className="approval-footer">
               <button className="btn-cancel" onClick={onClose} disabled={loading}>
-                Voltar à Análise 3D
+                Voltar ao Setup Virtual
               </button>
               <button className="btn-confirm-approve" onClick={handleApprove} disabled={loading}>
-                {loading ? 'Emitindo OP...' : 'Assinar Eletronicamente & Iniciar Manufatura'}
+                {loading ? 'Confirmando & Emitindo OP...' : 'Confirmar Aprovação & Emitir OP'}
               </button>
             </div>
           </>
@@ -307,6 +328,20 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
           line-height: 1.45;
           margin-bottom: 1rem;
         }
+        .declaration-box {
+          background: var(--input-bg);
+          border: 1px solid var(--border-subtle);
+          border-radius: 10px;
+          padding: 0.9rem 1rem;
+          margin-bottom: 1rem;
+        }
+        .declaration-title {
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          color: var(--text-main);
+          margin-bottom: 0.55rem;
+        }
         .checkbox-legal {
           display: flex;
           align-items: flex-start;
@@ -314,11 +349,18 @@ export const SetupApprovalModal: React.FC<SetupApprovalModalProps> = ({
           font-size: 0.83rem;
           color: var(--text-secondary);
           cursor: pointer;
-          margin-bottom: 1rem;
-          line-height: 1.45;
+          margin-bottom: 0.55rem;
+          line-height: 1.5;
+          font-weight: 500;
         }
         .checkbox-legal input {
           margin-top: 0.2rem;
+          flex-shrink: 0;
+        }
+        .declaration-binding {
+          font-size: 0.74rem;
+          color: var(--text-muted);
+          padding-left: 1.45rem;
         }
         .notes-field, .form-group {
           margin-bottom: 1rem;

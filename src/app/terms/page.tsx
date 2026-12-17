@@ -47,7 +47,7 @@ export default function TermsPage() {
           <section style={{ marginBottom: '24px', lineHeight: 1.6, fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
             <h3 style={{ color: 'var(--cyan-primary)', fontSize: '1.15rem', marginBottom: '8px' }}>4. Imutabilidade e Ordens de Produção (RN-03)</h3>
             <p>
-              Uma vez aprovado formalmente o Setup Virtual 3D pelo Cirurgião-Dentista com seu carimbo eletrônico, o caso entra imediatamente em fase de manufatura (termoformagem e corte a laser), tornando-se imutável. Eventuais alterações posteriores requererão solicitação de refinamento vinculado.
+              Uma vez aprovado formalmente o Setup Virtual pelo Cirurgião-Dentista habilitado perante o CRO, esta versão torna-se imutável e uma Ordem de Produção (OP) é emitida automaticamente para o laboratório, seguindo as etapas comerciais e operacionais vigentes para liberação fabril. Eventuais alterações posteriores requererão solicitação de refinamento vinculado.
             </p>
           </section>
         </div>

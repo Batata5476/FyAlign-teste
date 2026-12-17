@@ -380,9 +380,9 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     name: 'Planejamento 3D',
     description: 'Visualização, revisão e aprovação de Setups Virtuais 3D',
     permissions: [
-      { key: 'SETUP_READ', label: 'Visualizar Planejamento 3D', description: 'Interagir no visualizador 3D Three.js e timeline de estágios' },
-      { key: 'SETUP_CREATE', label: 'Criar Setups 3D (Lab)', description: 'Inserir novos modelos CAD 3D no laboratório' },
-      { key: 'SETUP_PUBLISH', label: 'Publicar Setups 3D (Lab)', description: 'Disponibilizar versão do setup para revisão clínica' },
+      { key: 'SETUP_READ', label: 'Visualizar Planejamento 3D', description: 'Acessar versões de setup, cronogramas clínicos e link do planejamento externo' },
+      { key: 'SETUP_CREATE', label: 'Criar Setups 3D (Lab)', description: 'Cadastrar versões de planejamento externo no laboratório' },
+      { key: 'SETUP_PUBLISH', label: 'Publicar Setups 3D (Lab)', description: 'Disponibilizar link de planejamento externo e dados clínicos para revisão' },
       { key: 'SETUP_UPDATE', label: 'Revisar Planejamento', description: 'Atualizar anotações ou parâmetros de revisão' },
       { key: 'SETUP_REVISION_REQUEST', label: 'Solicitar Ajustes Técnicos', description: 'Pedir revisão biomecânica ao planejador CAD' },
       { key: 'SETUP_REJECT', label: 'Rejeitar Setup', description: 'Devolver setup com justificativa clínica fundamentada' },

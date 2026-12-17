@@ -499,7 +499,7 @@ async function runTests() {
     assert.ok(dlCache.includes('private') && dlCache.includes('no-store'), `Cache-Control inválido: ${dlCache}`);
     assert.ok(!dlCache.includes('public'), 'Documento clínico NUNCA pode ter Cache-Control public');
 
-    // 4.8 Mesh 3D de Setup também deve devolver Cache-Control privado
+    // 4.8 Rota legada de Mesh 3D de Setup foi descontinuada (410 Gone) com Cache-Control privado
     const meshKey = `clinics/${clinicOrg.id}/cases/${createdCase.id}/stage_0_upper.stl`;
     const meshFilePath = resolveLocalStorageFilePath(meshKey);
     fs.mkdirSync(path.dirname(meshFilePath), { recursive: true });
@@ -513,6 +513,8 @@ async function runTests() {
         status: 'PUBLISHED',
         upperAlignersCount: 1,
         lowerAlignersCount: 1,
+        externalPlatform: 'NEMO3D',
+        externalViewerUrl: 'https://nemo3d.com/plan/audit-case-001',
       },
     });
     const stage = await prisma.setupStage.create({
@@ -529,7 +531,9 @@ async function runTests() {
       }),
       { params: { id: createdCase.id, stageId: stage.id } }
     );
-    assert.equal(meshRes.status, 200);
+    assert.equal(meshRes.status, 410, 'Rota legada de mesh 3D deve retornar 410 Gone');
+    const meshBody = await meshRes.json();
+    assert.equal(meshBody.code, 'LEGACY_VIEWER_DISCONTINUED');
     const meshCache = meshRes.headers.get('Cache-Control') || '';
     assert.ok(meshCache.includes('private') && meshCache.includes('no-store'), `Cache-Control de mesh inválido: ${meshCache}`);
 

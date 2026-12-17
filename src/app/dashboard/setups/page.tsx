@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Box, ArrowUpRight, Search, CheckCircle2, Clock, AlertCircle, FileText } from 'lucide-react';
+import { Box, ArrowUpRight, Search, CheckCircle2, Clock, AlertCircle, FileText, Globe } from 'lucide-react';
 import { FyAlignArc } from '@/components/visual/FyAlignArc';
+import { getExternalPlatformLabel } from '@/lib/setup/externalPlanning';
 
 export default function SetupsListPage() {
   const router = useRouter();
@@ -75,10 +76,10 @@ export default function SetupsListPage() {
       >
         <div>
           <h1 style={{ fontSize: '1.9rem', fontWeight: 700, marginBottom: '6px' }}>
-            Setups Virtuais 3D
+            Setups Virtuais
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Modelos tridimensionais, estágios biomecânicos e aprovação clínica de planejamentos publicados.
+            Planejamentos externos publicados (Nemo3D e plataformas integradas), versões e aprovação clínica.
           </p>
         </div>
 
@@ -176,7 +177,10 @@ export default function SetupsListPage() {
                     }}
                   >
                     <div>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Alinhadores Planejados:</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <Globe size={12} color="var(--cyan-primary)" />
+                        {getExternalPlatformLabel(setup.externalPlatform, setup.externalPlatformName)}
+                      </span>
                       <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)' }}>
                         <span style={{ color: 'var(--cyan-primary)' }}>{setup.upperAlignersCount}</span> Sup /{' '}
                         <span style={{ color: 'var(--blue-vibrant)' }}>{setup.lowerAlignersCount}</span> Inf
@@ -198,7 +202,7 @@ export default function SetupsListPage() {
                         className="btn-primary"
                         style={{ fontSize: '0.82rem', padding: '8px 16px' }}
                       >
-                        <span>Visualizador 3D</span>
+                        <span>Abrir Setup</span>
                         <ArrowUpRight size={14} />
                       </button>
                     </div>

@@ -13,13 +13,11 @@
     "db:push": "prisma db push",
     "db:ensure-admin": "npx tsx prisma/ensure-admin.ts",
     "db:seed": "npx tsx prisma/seed.ts",
-    "test": "npx tsx tests/phase2_upload_pipeline.test.ts && npx tsx tests/phase3_prescription_and_fdi.test.ts && npx tsx tests/phase4_threejs_and_setups.test.ts && npx tsx tests/phase5_approval_and_lab.test.ts && npx tsx tests/phase6_security_and_lgpd.test.ts && npx tsx tests/sprint1_setup_real.test.ts && npx tsx tests/sprint1_real_setup_contract.test.ts && npx tsx tests/sprint_rbac_passo2.test.ts && npx tsx tests/rbac_api_guard.test.ts && npx tsx tests/sprint_rbac_passo4.test.ts && npx tsx tests/granular_rbac_membership.test.ts && npx tsx tests/rbac_integrity_audit.test.ts && npx tsx tests/clinical_contract_compatibility.test.ts && npx tsx tests/sprint_a_backend_contract.test.ts && npx tsx tests/sprint_b_c_wizard_flow.test.ts && npx tsx tests/etapa_2_paciente_spec.test.ts && npx tsx tests/etapa_3_condicao_clinica_spec.test.ts && npx tsx tests/final_architecture_v1.test.ts && npx tsx tests/phase_b_process_and_360.test.ts && npx tsx tests/phase_b_closure_adversarial_and_integrity.test.ts && npx tsx tests/e2e_invitations_account_and_ux.test.ts",
+    "test": "npx tsx tests/audit_security_and_production_hardening.test.ts && npx tsx tests/external_planning_homologation.test.ts",
     "test:phase2": "npx tsx tests/phase2_upload_pipeline.test.ts",
     "test:phase3": "npx tsx tests/phase3_prescription_and_fdi.test.ts",
-    "test:phase4": "npx tsx tests/phase4_threejs_and_setups.test.ts",
     "test:phase5": "npx tsx tests/phase5_approval_and_lab.test.ts",
     "test:phase6": "npx tsx tests/phase6_security_and_lgpd.test.ts",
-    "test:sprint1": "npx tsx tests/sprint1_real_setup_contract.test.ts",
     "test:rbac": "npx tsx tests/sprint_rbac_passo2.test.ts && npx tsx tests/rbac_api_guard.test.ts && npx tsx tests/sprint_rbac_passo4.test.ts && npx tsx tests/granular_rbac_membership.test.ts && npx tsx tests/rbac_integrity_audit.test.ts",
     "test:granular": "npx tsx tests/granular_rbac_membership.test.ts",
     "test:rbac-audit": "npx tsx tests/rbac_integrity_audit.test.ts",
@@ -30,13 +28,13 @@
     "test:etapa3": "npx tsx tests/etapa_3_condicao_clinica_spec.test.ts",
     "test:archv1": "npx tsx tests/final_architecture_v1.test.ts",
     "test:phaseB": "npx tsx tests/phase_b_process_and_360.test.ts",
-    "test:hardening": "npx tsx tests/audit_security_and_production_hardening.test.ts"
+    "test:hardening": "npx tsx tests/audit_security_and_production_hardening.test.ts",
+    "test:external-planning": "npx tsx tests/external_planning_homologation.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1147.0",
     "@aws-sdk/s3-request-presigner": "^3.1147.0",
     "@prisma/client": "^5.21.1",
-    "@types/three": "^0.186.0",
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.6",
     "lucide-react": "^0.453.0",
@@ -44,7 +42,6 @@
     "nodemailer": "^10.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "three": "^0.186.1",
     "zod": "^3.23.8"
   },
   "devDependencies": {

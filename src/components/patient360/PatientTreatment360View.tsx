@@ -31,6 +31,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { validateAndNormalizeExternalViewerUrl } from '@/lib/setup/externalPlanning';
 
 interface PatientTreatment360ViewProps {
   mode: 'PATIENT' | 'TREATMENT';
@@ -1950,8 +1951,8 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                   >
                     <Box size={15} />{' '}
                     {activeTreatment.setups.length === 0
-                      ? 'Publicar Setup 3D'
-                      : 'Abrir Visualizador 3D Interativo'}
+                      ? 'Publicar Setup Virtual'
+                      : 'Abrir Setup Virtual'}
                   </button>
                 )}
               </div>
@@ -1976,17 +1977,47 @@ export function PatientTreatment360View({ mode, resourceId }: PatientTreatment36
                       }}
                     >
                       <div>
-                        <strong>Setup v{st.versionNumber}</strong> • Status: <span style={{ color: 'var(--cyan-primary)' }}>{st.status}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <strong>Setup v{st.versionNumber}</strong>
+                          <span>•</span>
+                          <span style={{ color: 'var(--cyan-primary)', fontWeight: 600 }}>{st.status}</span>
+                          {st.externalPlatform && (
+                            <span className="badge" style={{ fontSize: '0.72rem' }}>
+                              {st.externalPlatform === 'NEMO3D'
+                                ? 'Nemo3D'
+                                : st.externalPlatformName || 'Plataforma Externa'}
+                            </span>
+                          )}
+                        </div>
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                           Alinhadores Sup: {st.upperAlignersCount} • Inf: {st.lowerAlignersCount}
                           {st.plannerComments ? ` • Notas: ${st.plannerComments}` : ''}
                         </div>
                       </div>
-                      {st.approvedAt && (
-                        <span className="badge badge-approved">
-                          Aprovado em {new Date(st.approvedAt).toLocaleDateString('pt-BR')}
-                        </span>
-                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        {(() => {
+                          const urlCheck =
+                            typeof st.externalViewerUrl === 'string'
+                              ? validateAndNormalizeExternalViewerUrl(st.externalViewerUrl)
+                              : { valid: false };
+                          return urlCheck.valid && urlCheck.normalizedUrl ? (
+                            <a
+                              href={urlCheck.normalizedUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-outline"
+                              style={{ fontSize: '0.78rem', padding: '6px 12px', textDecoration: 'none' }}
+                            >
+                              <ExternalLink size={13} /> Abrir planejamento 3D
+                            </a>
+                          ) : null;
+                        })()}
+                        {st.approvedAt && (
+                          <span className="badge badge-approved">
+                            Aprovado em {new Date(st.approvedAt).toLocaleDateString('pt-BR')}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>

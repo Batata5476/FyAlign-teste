@@ -37,7 +37,7 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()'
           },
-          // Content-Security-Policy compatível com Three.js, WebGL e uploads diretos S3/R2
+          // Content-Security-Policy compatível com uploads diretos S3/R2/Supabase Storage e planejamento externo
           {
             key: 'Content-Security-Policy',
             value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' blob: https:; worker-src 'self' blob:;"
